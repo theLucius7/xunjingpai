@@ -16,7 +16,9 @@ async function loadRecords() {
   SplashScreen.hideAsync();
 
   if (!useRecords.persist.hasHydrated()) {
-    Alert.alert('记录没有读出来', '请关掉应用重新打开。先不要新建记录，否则会覆盖原来的记录。');
+    Alert.alert('记录没有读出来', '请关掉应用重新打开。先不要新建记录，否则会覆盖原来的记录。', [
+      { text: '知道了' },
+    ]);
   }
 }
 
