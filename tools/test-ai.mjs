@@ -7,7 +7,7 @@
 
 import { readFile, stat } from 'node:fs/promises';
 // 地址、模型和提示词跟应用共用一份。和应用不同的是：这里不压缩照片，也不检查返回的字段
-import { API_URL, buildRequestBody } from '../src/services/request.mjs';
+import { API_URL, BACKUP_MODEL, buildRequestBody, MAIN_MODEL } from '../src/services/request.mjs';
 
 // 1. 读取 API Key 和照片路径
 const apiKey = process.env.EXPO_PUBLIC_ZHIPU_API_KEY;
@@ -30,27 +30,31 @@ if (size > 2 * 1024 * 1024) {
 }
 const base64 = (await readFile(imagePath)).toString('base64');
 
-// 3. 发请求，60 秒没有结果就放弃
-const startedAt = Date.now();
+// 3. 发请求，60 秒没有结果就放弃。主模型繁忙（429）时换备用模型，和应用里的顺序一样
 let response;
-try {
-  response = await fetch(API_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify(buildRequestBody(base64)),
-    signal: AbortSignal.timeout(60_000),
-  });
-} catch (error) {
-  console.error(`请求没有成功发出，或者超时了：${error.name} ${error.message} ${error.cause?.code ?? ''}`);
-  process.exit(1);
-}
+let bodyText;
+for (const model of [MAIN_MODEL, BACKUP_MODEL]) {
+  const startedAt = Date.now();
+  try {
+    response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify(buildRequestBody(base64, model)),
+      signal: AbortSignal.timeout(60_000),
+    });
+    bodyText = await response.text();
+  } catch (error) {
+    console.error(`请求没有成功发出，或者超时了：${error.name} ${error.message} ${error.cause?.code ?? ''}`);
+    process.exit(1);
+  }
 
-const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
-const bodyText = await response.text();
-console.log(`HTTP 状态：${response.status}，耗时：${seconds} 秒`);
+  const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
+  console.log(`${model}：HTTP 状态 ${response.status}，耗时 ${seconds} 秒`);
+  if (response.status !== 429) break;
+}
 
 if (!response.ok) {
   console.error(`接口返回了错误，原文如下：\n${bodyText}`);

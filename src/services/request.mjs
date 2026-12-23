@@ -4,7 +4,10 @@
 
 export const API_URL = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
 
-const MODEL = 'glm-4.6v-flash';
+// 两个都是智谱的免费识图模型，人多时会返回 429（访问量过大）。
+// 先用主模型，它繁忙时换备用模型
+export const MAIN_MODEL = 'glm-4.6v-flash';
+export const BACKUP_MODEL = 'glm-4.1v-thinking-flash'; // 型号较早，会先思考再回答
 
 // 规定模型的角色、可选的隐患类别，以及必须返回的 JSON 字段。
 // 类别和等级要与 src/constants/hazards.ts 一致，否则应用会判定返回内容不合格。
@@ -20,11 +23,12 @@ const PROMPT = `你是油田安全巡检助手。请根据照片判断是否存�
 /**
  * 拼出请求体。照片以 Base64 字符串的形式放在提示词前面。
  * @param {string} base64
+ * @param {string} model
  */
-export function buildRequestBody(base64) {
+export function buildRequestBody(base64, model) {
   return {
-    model: MODEL,
-    thinking: { type: 'disabled' }, // 关掉深度思考，回答更快
+    model,
+    thinking: { type: 'disabled' }, // 关掉深度思考，回答更快。只对主模型有用，备用模型关不掉
     messages: [
       {
         role: 'user',

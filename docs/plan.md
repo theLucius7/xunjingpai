@@ -61,4 +61,6 @@
 - Expo Go 在 iPhone 真机上需要登录：https://docs.expo.dev/troubleshooting/expo-go-sign-in-required/
 - Expo Go 连不上开发服务器的排查：https://docs.expo.dev/troubleshooting/development-server-connection/
 - 用 EAS Build 打安卓 APK：https://docs.expo.dev/build-reference/apk/
-- 智谱 GLM-4.6V-Flash 文档：https://docs.bigmodel.cn/cn/guide/models/free/glm-4.6v-flash
+- 智谱 GLM-4.6V-Flash 文档（主模型）：https://docs.bigmodel.cn/cn/guide/models/free/glm-4.6v-flash
+- 智谱 GLM-4.1V-Thinking-Flash 文档（备用模型）：https://docs.bigmodel.cn/cn/guide/models/free/glm-4.1v-thinking-flash
+- 智谱的限流说明，1302 和 1305 的区别：https://docs.bigmodel.cn/cn/api/rate-limit
