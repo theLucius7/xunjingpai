@@ -66,9 +66,9 @@ const data = JSON.parse(bodyText);
 const content = data.choices?.[0]?.message?.content ?? '';
 console.log(`\n模型的原始回答：\n${content}`);
 
-// 5. 模型有时会在 JSON 前后多写几个字，或者用代码块把 JSON 包起来。
-//    所以只截取第一个 { 到最后一个 } 之间的部分再解析。
-const jsonText = content.slice(content.indexOf('{'), content.lastIndexOf('}') + 1);
+// 5. 模型有时会在 JSON 前后多写几个字，或者用代码块把 JSON 包起来，偶尔还会给出两份 JSON。
+//    所以只截取最后一个 { 到最后一个 } 之间的部分再解析，和应用里一样。
+const jsonText = content.slice(content.lastIndexOf('{'), content.lastIndexOf('}') + 1);
 try {
   const result = JSON.parse(jsonText);
   console.log('\n解析成功：');

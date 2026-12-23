@@ -66,8 +66,9 @@ async function send(
 
 // 检查模型的回答，任何一项不合格都按失败处理
 function checkAnswer(answer: string): AiResult {
-  // 模型有时会在 JSON 前后加说明或代码块标记，所以只取第一个 { 到最后一个 } 之间的部分
-  const data = parseJson(answer.slice(answer.indexOf('{'), answer.lastIndexOf('}') + 1));
+  // 模型有时会在 JSON 前后加说明或代码块标记，备用模型偶尔还会给出两份 JSON，后一份才是改好的。
+  // 所以只取最后一个 { 到最后一个 } 之间的部分
+  const data = parseJson(answer.slice(answer.lastIndexOf('{'), answer.lastIndexOf('}') + 1));
 
   if (data?.hasHazard === false) {
     return { hasHazard: false, evidence: String(data.evidence ?? '') };
