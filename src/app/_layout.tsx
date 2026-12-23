@@ -1,10 +1,22 @@
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
 import { Colors } from '@/constants/theme';
+import { useRecords } from '@/store/records';
+
+// 先留住启动画面，等本地记录读完再收起，免得列表先空一下再出现数据
+SplashScreen.preventAutoHideAsync();
 
 // 根布局：两个 Tab 是一个整体，新建和详情在它上面打开，所以这两页看不到底部 Tab
 export default function RootLayout() {
+  const ready = useRecords((state) => state.ready);
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
   return (
     <>
       <StatusBar style="dark" />

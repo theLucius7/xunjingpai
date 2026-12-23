@@ -11,6 +11,16 @@ const ICONS = {
   list: pair('list.bullet', 'format_list_bulleted'),
   chart: pair('chart.bar', 'bar_chart'),
   camera: pair('camera', 'photo_camera'),
+  check: pair('checkmark', 'check'),
+  // 下面八个对应八种隐患类别
+  leak: pair('drop', 'water_drop'),
+  guard: pair('shield', 'shield'),
+  gauge: pair('gauge', 'speed'),
+  fire: pair('flame', 'fire_extinguisher'),
+  worker: pair('person', 'engineering'),
+  warning: pair('exclamationmark.triangle', 'warning'),
+  electric: pair('bolt', 'bolt'),
+  other: pair('ellipsis.circle', 'more_horiz'),
 };
 
 export type IconName = keyof typeof ICONS;

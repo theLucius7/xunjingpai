@@ -1,22 +1,62 @@
-import { Link, router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/AppButton';
+import { formatToday, formatWeekday } from '@/components/format-time';
+import { HazardCard } from '@/components/HazardCard';
 import { Colors } from '@/constants/theme';
+import { getStats, useRecords } from '@/store/records';
+
+const FILTERS = ['全部', '待整改', '已整改'] as const;
+
+type Filter = (typeof FILTERS)[number];
 
 export default function RecordsScreen() {
   const insets = useSafeAreaInsets(); // 顶部要让开状态栏和刘海
+  const records = useRecords((state) => state.records);
+  const [filter, setFilter] = useState<Filter>('全部');
+
+  const stats = getStats(records);
+  const counts = { 全部: stats.total, 待整改: stats.pending, 已整改: stats.fixed };
+  const shown = filter === '全部' ? records : records.filter((record) => record.status === filter);
 
   return (
     <View style={[styles.page, { paddingTop: insets.top + 16 }]}>
+      <Text style={styles.date}>
+        {formatToday()} {formatWeekday()} · 共 {stats.total} 条
+      </Text>
       <Text style={styles.title}>巡检记录</Text>
-      <View style={styles.center}>
-        <Text style={styles.hint}>记录列表在阶段 2 实现</Text>
-        <Link href="/record/demo" style={styles.link}>
-          打开记录详情页
-        </Link>
+
+      <View style={styles.filters}>
+        {FILTERS.map((item) => {
+          const selected = item === filter;
+          return (
+            <Pressable
+              key={item}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => setFilter(item)}
+              style={[styles.filter, selected && styles.filterSelected]}>
+              <Text style={[styles.filterText, selected && styles.filterTextSelected]}>
+                {item} {counts[item]}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
+
+      <FlatList
+        data={shown}
+        keyExtractor={(record) => record.id}
+        renderItem={({ item }) => (
+          <HazardCard record={item} onPress={() => router.push(`/record/${item.id}`)} />
+        )}
+        contentContainerStyle={styles.list}
+        ListEmptyComponent={<Text style={styles.empty}>没有{filter}的记录</Text>}
+      />
+
       <AppButton title="拍照巡检" icon="camera" onPress={() => router.push('/new')} />
     </View>
   );
@@ -28,24 +68,50 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 12,
   },
+  date: {
+    fontSize: 13,
+    color: Colors.textSecondary,
+  },
   title: {
+    marginTop: 4,
     fontSize: 28,
     fontWeight: '700',
     color: Colors.text,
   },
-  center: {
+  filters: {
+    flexDirection: 'row',
+    marginTop: 14,
+    padding: 4,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 14,
+    backgroundColor: Colors.card,
+  },
+  filter: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 16,
+    paddingVertical: 11,
+    borderRadius: 10,
   },
-  hint: {
+  filterSelected: {
+    backgroundColor: Colors.text,
+  },
+  filterText: {
     fontSize: 15,
     color: Colors.textSecondary,
   },
-  link: {
+  filterTextSelected: {
+    fontWeight: '700',
+    color: Colors.card,
+  },
+  list: {
+    gap: 8,
+    paddingVertical: 12,
+  },
+  empty: {
+    marginTop: 80,
+    textAlign: 'center',
     fontSize: 15,
-    color: Colors.text,
-    textDecorationLine: 'underline',
+    color: Colors.textSecondary,
   },
 });
