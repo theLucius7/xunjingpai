@@ -121,7 +121,7 @@ export default function NewScreen() {
     try {
       const photoUri = savePhoto(photo.uri);
       addRecord({ wellId, photoUri, category, level, evidence, suggestion, aiAssisted });
-      router.back(); // 回到记录列表，新记录排在最前面
+      router.dismissTo('/'); // 回到记录列表，新记录排在最前面
     } catch {
       setBusy(false);
       Alert.alert('保存失败', '照片没有存进手机，请检查存储空间后再试。');

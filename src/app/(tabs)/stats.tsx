@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatToday } from '@/components/format-time';
 import { LevelTag } from '@/components/LevelTag';
+import { StateView } from '@/components/StateView';
 import { LEVEL_COLORS } from '@/constants/hazards';
 import { Colors } from '@/constants/theme';
 import { getStats, useRecords } from '@/store/records';
@@ -23,40 +24,49 @@ export default function StatsScreen() {
         <Text style={styles.title}>统计</Text>
       </View>
 
-      <View style={styles.numbers}>
-        <NumberCard value={stats.total} label="隐患总数" />
-        <NumberCard value={stats.pending} label="待整改" dark />
-        <NumberCard value={stats.fixed} label="已整改" />
-      </View>
+      {stats.total === 0 ? (
+        <StateView
+          title="还没有可以统计的数据"
+          message="保存第一条巡检记录后，这里会显示整改率，以及按风险等级和井号的分布。"
+        />
+      ) : (
+        <>
+          <View style={styles.numbers}>
+            <NumberCard value={stats.total} label="隐患总数" />
+            <NumberCard value={stats.pending} label="待整改" dark />
+            <NumberCard value={stats.fixed} label="已整改" />
+          </View>
 
-      <View style={styles.card}>
-        <View style={styles.rateRow}>
-          <Text style={styles.cardTitle}>整改率</Text>
-          <Text style={styles.rate}>
-            <Text style={styles.rateNumber}>{stats.fixedRate}%</Text>（{stats.fixed} / {stats.total}
-            ）
-          </Text>
-        </View>
-        <Bar ratio={stats.fixedRate / 100} color={Colors.text} />
-      </View>
+          <View style={styles.card}>
+            <View style={styles.rateRow}>
+              <Text style={styles.cardTitle}>整改率</Text>
+              <Text style={styles.rate}>
+                <Text style={styles.rateNumber}>{stats.fixedRate}%</Text>（{stats.fixed} / {stats.total}
+                ）
+              </Text>
+            </View>
+            <Bar ratio={stats.fixedRate / 100} color={Colors.text} />
+          </View>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>按风险等级</Text>
-        {stats.byLevel.map(({ level, count }) => (
-          <Row key={level} label={<LevelTag level={level} />} count={count}>
-            <Bar ratio={count / maxLevel} color={LEVEL_COLORS[level].bar} />
-          </Row>
-        ))}
-      </View>
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>按风险等级</Text>
+            {stats.byLevel.map(({ level, count }) => (
+              <Row key={level} label={<LevelTag level={level} />} count={count}>
+                <Bar ratio={count / maxLevel} color={LEVEL_COLORS[level].bar} />
+              </Row>
+            ))}
+          </View>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>按井号和站点</Text>
-        {stats.byWell.map(({ wellId, count }) => (
-          <Row key={wellId} label={<Text style={styles.well}>{wellId}</Text>} count={count}>
-            <Bar ratio={count / maxWell} color={Colors.text} />
-          </Row>
-        ))}
-      </View>
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>按井号和站点</Text>
+            {stats.byWell.map(({ wellId, count }) => (
+              <Row key={wellId} label={<Text style={styles.well}>{wellId}</Text>} count={count}>
+                <Bar ratio={count / maxWell} color={Colors.text} />
+              </Row>
+            ))}
+          </View>
+        </>
+      )}
     </ScrollView>
   );
 }
@@ -93,6 +103,7 @@ function Bar({ ratio, color }: { ratio: number; color: string }) {
 
 const styles = StyleSheet.create({
   page: {
+    flexGrow: 1, // 内容少时也撑满一屏，空态才能居中
     gap: 12,
     paddingHorizontal: 16,
     paddingBottom: 24,

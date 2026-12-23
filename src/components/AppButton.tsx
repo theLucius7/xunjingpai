@@ -7,12 +7,13 @@ type Props = {
   title: string;
   icon?: IconName;
   outline?: boolean; // 次要操作用白底描边，主要操作用深色底
+  danger?: boolean; // 不能恢复的操作用红底
   disabled?: boolean;
   onPress: () => void;
 };
 
 // 各页面底部的大按钮
-export function AppButton({ title, icon, outline = false, disabled = false, onPress }: Props) {
+export function AppButton({ title, icon, outline, danger, disabled, onPress }: Props) {
   const color = outline ? Colors.text : Colors.card;
 
   return (
@@ -23,6 +24,7 @@ export function AppButton({ title, icon, outline = false, disabled = false, onPr
       style={({ pressed }) => [
         styles.button,
         outline && styles.outline,
+        danger && styles.danger,
         (pressed || disabled) && styles.dimmed,
       ]}>
       {icon && <AppIcon name={icon} color={color} />}
@@ -45,6 +47,10 @@ const styles = StyleSheet.create({
   },
   outline: {
     backgroundColor: Colors.card,
+  },
+  danger: {
+    borderColor: Colors.danger,
+    backgroundColor: Colors.danger,
   },
   dimmed: {
     opacity: 0.6,

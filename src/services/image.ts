@@ -31,6 +31,12 @@ export function savePhoto(uri: string) {
   return name;
 }
 
+// 删除记录时，把它的照片也删掉
+export function deletePhoto(name: string) {
+  const file = new File(Paths.document, name);
+  if (file.exists) file.delete(); // 文件不在时 delete 会报错，所以先判断
+}
+
 // 由文件名得到完整路径，用来显示照片。
 // 记录里只存文件名，因为应用更新后，应用目录的完整路径可能会变
 export function getPhotoUri(name: string) {

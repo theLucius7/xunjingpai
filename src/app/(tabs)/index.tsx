@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppButton } from '@/components/AppButton';
 import { formatToday, formatWeekday } from '@/components/format-time';
 import { HazardCard } from '@/components/HazardCard';
+import { StateView } from '@/components/StateView';
 import { Colors } from '@/constants/theme';
 import { getStats, useRecords } from '@/store/records';
 
@@ -21,6 +22,10 @@ export default function RecordsScreen() {
   const stats = getStats(records);
   const counts = { 全部: stats.total, 待整改: stats.pending, 已整改: stats.fixed };
   const shown = filter === '全部' ? records : records.filter((record) => record.status === filter);
+
+  function openNew() {
+    router.push('/new');
+  }
 
   return (
     <View style={[styles.page, { paddingTop: insets.top + 16 }]}>
@@ -47,17 +52,26 @@ export default function RecordsScreen() {
         })}
       </View>
 
-      <FlatList
-        data={shown}
-        keyExtractor={(record) => record.id}
-        renderItem={({ item }) => (
-          <HazardCard record={item} onPress={() => router.push(`/record/${item.id}`)} />
-        )}
-        contentContainerStyle={styles.list}
-        ListEmptyComponent={<Text style={styles.empty}>没有{filter}的记录</Text>}
-      />
-
-      <AppButton title="拍照巡检" icon="camera" onPress={() => router.push('/new')} />
+      {stats.total === 0 ? (
+        <StateView
+          title="还没有巡检记录"
+          message="发现可疑情况就拍一张，AI 帮你判断隐患类别和风险等级。">
+          <AppButton title="拍第一张" icon="camera" onPress={openNew} />
+        </StateView>
+      ) : (
+        <>
+          <FlatList
+            data={shown}
+            keyExtractor={(record) => record.id}
+            renderItem={({ item }) => (
+              <HazardCard record={item} onPress={() => router.push(`/record/${item.id}`)} />
+            )}
+            contentContainerStyle={styles.list}
+            ListEmptyComponent={<Text style={styles.empty}>没有{filter}的记录</Text>}
+          />
+          <AppButton title="拍照巡检" icon="camera" onPress={openNew} />
+        </>
+      )}
     </View>
   );
 }

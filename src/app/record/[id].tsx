@@ -1,38 +1,71 @@
-import { useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/AppButton';
+import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { formatDateTime } from '@/components/format-time';
 import { LevelTag } from '@/components/LevelTag';
 import { PageBody } from '@/components/PageBody';
 import { PhotoCard } from '@/components/PhotoCard';
+import { StateView } from '@/components/StateView';
 import { Colors } from '@/constants/theme';
-import { getPhotoUri } from '@/services/image';
+import { deletePhoto, getPhotoUri } from '@/services/image';
 import { useRecords } from '@/store/records';
 
 export default function RecordScreen() {
   const { id } = useLocalSearchParams<{ id: string }>(); // 文件名里的 [id] 就是这个参数
   const record = useRecords((state) => state.records.find((item) => item.id === id));
   const markFixed = useRecords((state) => state.markFixed);
+  const removeRecord = useRecords((state) => state.removeRecord);
+
+  const [asking, setAsking] = useState<'none' | 'fix' | 'delete'>('none'); // 正在弹出哪个确认框
+  const [deleted, setDeleted] = useState(false);
 
   if (!record) {
-    return <Text style={styles.missing}>这条记录不存在，可能已经被删除</Text>;
+    // 刚删除时页面正在退回列表，留空即可；否则说明这条记录早就不在了
+    return deleted ? null : (
+      <StateView title="没有找到这条记录" message="它可能已经被删除了。" />
+    );
+  }
+
+  function closeSheet() {
+    setAsking('none');
+  }
+
+  function confirmFixed() {
+    markFixed(id);
+    closeSheet();
+  }
+
+  function confirmDelete(photoName: string) {
+    setDeleted(true);
+    deletePhoto(photoName);
+    removeRecord(id);
+    router.dismissTo('/'); // 回到记录列表。用 back 的话，直接从链接打开这一页时会无处可退
   }
 
   return (
     <PageBody
       footer={
         record.status === '待整改' && (
-          <AppButton title="标记已整改" icon="check" onPress={() => markFixed(record.id)} />
+          <AppButton title="标记已整改" icon="check" onPress={() => setAsking('fix')} />
         )
       }>
-      {record.photoUri === '' ? (
-        <View style={styles.photo}>
-          <Text style={styles.label}>开发用示例，没有照片</Text>
-        </View>
-      ) : (
-        <PhotoCard uri={getPhotoUri(record.photoUri)} label={record.wellId} />
-      )}
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setAsking('delete')}
+              style={styles.deleteButton}>
+              <Text style={styles.delete}>删除</Text>
+            </Pressable>
+          ),
+        }}
+      />
+
+      <PhotoCard uri={getPhotoUri(record.photoUri)} label={record.wellId} />
 
       <Text style={styles.category}>{record.category}</Text>
       <View style={styles.tags}>
@@ -59,6 +92,26 @@ export default function RecordScreen() {
       <Text style={styles.source}>
         {record.aiAssisted ? 'AI 辅助判断 · 已人工核对' : '人工填写，没有使用 AI'}
       </Text>
+
+      <ConfirmSheet
+        visible={asking === 'fix'}
+        title="标记为已整改？"
+        message="确认后，这条记录会移入“已整改”，并记下整改时间。"
+        confirmText="确认已整改"
+        record={record}
+        onConfirm={confirmFixed}
+        onCancel={closeSheet}
+      />
+      <ConfirmSheet
+        visible={asking === 'delete'}
+        title="删除这条记录？"
+        message="记录和照片会一起删除，不能恢复。"
+        confirmText="确认删除"
+        danger
+        record={record}
+        onConfirm={() => confirmDelete(record.photoUri)}
+        onCancel={closeSheet}
+      />
     </PageBody>
   );
 }
@@ -74,18 +127,14 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  missing: {
-    marginTop: 80,
-    textAlign: 'center',
-    fontSize: 15,
-    color: Colors.textSecondary,
+  deleteButton: {
+    paddingVertical: 10, // 文字很小，用内边距把能点到的范围撑大
+    paddingHorizontal: 8,
   },
-  photo: {
-    height: 200,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.fill,
+  delete: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: Colors.danger,
   },
   category: {
     fontSize: 24,

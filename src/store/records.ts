@@ -4,7 +4,6 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { LEVELS, type Category, type Level } from '@/constants/hazards';
 import { WELLS } from '@/constants/wells';
-import { DEV_SAMPLES } from '@/store/samples';
 
 // 一条巡检记录
 export type InspectionRecord = {
@@ -36,7 +35,7 @@ type RecordsState = {
 export const useRecords = create<RecordsState>()(
   persist(
     (set) => ({
-      records: DEV_SAMPLES,
+      records: [],
       ready: false,
 
       // 新记录放在最前面，列表就是按时间倒序
@@ -65,7 +64,7 @@ export const useRecords = create<RecordsState>()(
     }),
     {
       // persist 会在每次修改后自动存盘，下次打开时自动读回来
-      name: 'records-dev',
+      name: 'records', // 存在手机上的名字
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({ records: state.records }), // 只存记录，ready 不用存
       onRehydrateStorage: () => () => {
