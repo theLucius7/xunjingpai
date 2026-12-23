@@ -4,7 +4,7 @@
 
 > 西南石油大学（SWPU）《移动应用开发》课程期末作业。
 
-**当前状态**：阶段 0。仓库里有规划文档、页面设计稿和 Expo SDK 58 的空项目，功能代码从阶段 1 开始提交。
+**当前状态**：阶段 1 的代码已提交，等待真机验收。四个页面和两个 Tab 能来回跳转，页面内容从阶段 2 开始填。
 
 ![九个页面的设计稿总览](docs/design/overview.png)
 
@@ -63,7 +63,7 @@
 
 ## 本地运行
 
-需要 Node.js 22.13 以上，手机上安装 Expo Go。目前运行起来看到的是 Expo 模板的欢迎页。
+需要 Node.js 22.13 以上，手机上安装 Expo Go。
 
 iPhone 装好 Expo Go 后先关掉 App 自动更新：商店版计划在 2027 年 1 月初换成 SDK 59，换了就打不开本项目。
 
@@ -99,6 +99,16 @@ node --env-file=.env.local tools/test-ai.mjs 照片路径.jpg
 ```bash
 sips -s format jpeg -Z 1280 原图.HEIC --out 照片.jpg
 ```
+
+## 打安卓安装包
+
+安装包（APK）在 Expo 的服务器上打，电脑上不用装 Android Studio：
+
+```bash
+npx eas-cli@latest build --platform android --profile preview
+```
+
+第一次运行会让你登录 Expo 账号并创建项目，然后把项目编号写进 `app.json`，这处改动要提交。打完后终端会给出下载链接，用安卓手机打开就能安装。
 
 ## 说明
 

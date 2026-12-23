@@ -1,18 +1,25 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { Colors } from '@/constants/theme';
 
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+// 根布局：两个 Tab 是一个整体，新建和详情在它上面打开，所以这两页看不到底部 Tab
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <>
+      <StatusBar style="dark" />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: Colors.page },
+          headerTintColor: Colors.text,
+          headerShadowVisible: false,
+          headerBackButtonDisplayMode: 'minimal', // 返回键只显示箭头
+          contentStyle: { backgroundColor: Colors.page },
+        }}>
+        <Stack.Screen name="(tabs)" options={{ title: '巡检记录', headerShown: false }} />
+        <Stack.Screen name="new" options={{ title: '新建巡检' }} />
+        <Stack.Screen name="record/[id]" options={{ title: '记录详情' }} />
+      </Stack>
+    </>
   );
 }
