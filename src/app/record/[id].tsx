@@ -29,6 +29,8 @@ export default function RecordScreen() {
     );
   }
 
+  const photoName = record.photoUri; // 照片在应用目录里的文件名
+
   function closeSheet() {
     setAsking('none');
   }
@@ -38,7 +40,7 @@ export default function RecordScreen() {
     closeSheet();
   }
 
-  function confirmDelete(photoName: string) {
+  function confirmDelete() {
     setDeleted(true);
     deletePhoto(photoName);
     removeRecord(id);
@@ -65,7 +67,7 @@ export default function RecordScreen() {
         }}
       />
 
-      <PhotoCard uri={getPhotoUri(record.photoUri)} label={record.wellId} />
+      <PhotoCard uri={getPhotoUri(photoName)} label={record.wellId} />
 
       <Text style={styles.category}>{record.category}</Text>
       <View style={styles.tags}>
@@ -90,7 +92,7 @@ export default function RecordScreen() {
       </View>
 
       <Text style={styles.source}>
-        {record.aiAssisted ? 'AI 辅助判断 · 已人工核对' : '人工填写，没有使用 AI'}
+        {record.aiAssisted ? 'AI 辅助判断 · 已人工核对' : '人工填写'}
       </Text>
 
       <ConfirmSheet
@@ -109,7 +111,7 @@ export default function RecordScreen() {
         confirmText="确认删除"
         danger
         record={record}
-        onConfirm={() => confirmDelete(record.photoUri)}
+        onConfirm={confirmDelete}
         onCancel={closeSheet}
       />
     </PageBody>

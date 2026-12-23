@@ -57,7 +57,10 @@ export function PickStep({ wellId, busy, onChangeWell, onTakePhoto, onPickFromAl
 function StepTitle({ number, text }: { number: number; text: string }) {
   return (
     <View style={styles.step}>
-      <Text style={styles.stepNumber}>{number}</Text>
+      {/* 圆圈大小固定，所以数字不跟随系统字号放大 */}
+      <Text allowFontScaling={false} style={styles.stepNumber}>
+        {number}
+      </Text>
       <Text style={styles.stepText}>{text}</Text>
     </View>
   );

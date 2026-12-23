@@ -6,7 +6,7 @@
 //   node --env-file=.env.local tools/test-ai.mjs 照片路径.jpg
 
 import { readFile, stat } from 'node:fs/promises';
-// 地址、模型和提示词跟应用共用一份，所以这里测通了，手机上发的也是同样的内容
+// 地址、模型和提示词跟应用共用一份。和应用不同的是：这里不压缩照片，也不检查返回的字段
 import { API_URL, buildRequestBody } from '../src/services/request.mjs';
 
 // 1. 读取 API Key 和照片路径
@@ -70,6 +70,6 @@ try {
   console.log('\n解析成功：');
   console.log(result);
 } catch {
-  console.error('\n回答不是合法的 JSON。把上面的原始回答发给我。');
+  console.error('\n回答不是合法的 JSON，原文见上面。先重跑一次；如果总是这样，就要改 src/services/request.mjs 里的提示词。');
   process.exit(1);
 }

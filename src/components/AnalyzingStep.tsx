@@ -4,6 +4,7 @@ import { AppButton } from '@/components/AppButton';
 import { PageBody } from '@/components/PageBody';
 import { PhotoCard } from '@/components/PhotoCard';
 import { Colors } from '@/constants/theme';
+import { TIMEOUT_SECONDS } from '@/services/ai';
 
 type Props = {
   photoUri: string;
@@ -21,7 +22,7 @@ export function AnalyzingStep({ photoUri, wellId, onCancel }: Props) {
           <ActivityIndicator size="large" color={Colors.text} />
           <View>
             <Text style={styles.title}>AI 正在分析照片</Text>
-            <Text style={styles.label}>通常需要 5–10 秒</Text>
+            <Text style={styles.label}>最长等 {TIMEOUT_SECONDS} 秒</Text>
           </View>
         </View>
         <View style={styles.divider} />

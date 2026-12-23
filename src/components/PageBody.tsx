@@ -32,7 +32,8 @@ export function PageBody({ children, footer }: Props) {
   return (
     <KeyboardAvoidingView
       behavior="padding"
-      keyboardVerticalOffset={headerHeight} // 标题栏不在这个区域里，计算时要扣掉
+      // 标题栏不在这个区域里，计算时要加上；底部的留空在键盘弹出时用不着，要减掉
+      keyboardVerticalOffset={headerHeight - insets.bottom}
       style={styles.page}>
       <ScrollView
         ref={scrollRef}

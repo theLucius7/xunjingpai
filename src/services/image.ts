@@ -10,14 +10,10 @@ export type Photo = {
 };
 
 // 压缩照片。手机原图常有好几 MB，直接上传又慢又容易超出接口限制
-export async function compressPhoto(source: { uri: string; width: number; height: number }) {
-  const context = ImageManipulator.manipulate(source.uri);
-
-  // 只缩小不放大。给一边的长度，另一边会按比例算出来
-  if (Math.max(source.width, source.height) > MAX_SIDE) {
-    context.resize(source.width > source.height ? { width: MAX_SIDE } : { height: MAX_SIDE });
-  }
-
+export async function compressPhoto(uri: string): Promise<Photo> {
+  // 按比例缩小到长和宽都不超过 MAX_SIDE，本来就小的不变。
+  // 读取时就直接缩小，不会先把整张大图放进内存
+  const context = ImageManipulator.manipulate(uri, { maxWidth: MAX_SIDE, maxHeight: MAX_SIDE });
   const image = await context.renderAsync();
   const result = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.7, base64: true });
   return { uri: result.uri, base64: result.base64 ?? '' };

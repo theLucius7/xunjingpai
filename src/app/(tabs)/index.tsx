@@ -23,8 +23,9 @@ export default function RecordsScreen() {
   const counts = { 全部: stats.total, 待整改: stats.pending, 已整改: stats.fixed };
   const shown = filter === '全部' ? records : records.filter((record) => record.status === filter);
 
+  // 用 navigate 而不是 push：连点两下时，push 会打开两页，navigate 只打开一页
   function openNew() {
-    router.push('/new');
+    router.navigate('/new');
   }
 
   return (
@@ -64,7 +65,7 @@ export default function RecordsScreen() {
             data={shown}
             keyExtractor={(record) => record.id}
             renderItem={({ item }) => (
-              <HazardCard record={item} onPress={() => router.push(`/record/${item.id}`)} />
+              <HazardCard record={item} onPress={() => router.navigate(`/record/${item.id}`)} />
             )}
             contentContainerStyle={styles.list}
             ListEmptyComponent={<Text style={styles.empty}>没有{filter}的记录</Text>}

@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
-    overflow: 'hidden', // iOS 上 Text 要加这一句，圆角才会生效
+    overflow: 'hidden', // 背景超出圆角的部分裁掉
     fontSize: 12,
     color: Colors.card,
     backgroundColor: Colors.text,

@@ -39,38 +39,35 @@ export default function NewScreen() {
     return () => request.current?.abort();
   }, []);
 
-  // 拿到照片并压缩，然后开始分析。拍照和选图只有打开方式不同，后面都一样
-  async function getPhoto(open: () => Promise<ImagePicker.ImagePickerResult>) {
+  // 拍照或者从相册选图，压缩之后开始分析
+  async function getPhoto(fromCamera: boolean) {
     setBusy(true);
     try {
-      const result = await open();
-      if (!result.canceled) {
-        const compressed = await compressPhoto(result.assets[0]);
-        setPhoto(compressed);
-        analyze(compressed);
+      if (fromCamera) {
+        const permission = await ImagePicker.requestCameraPermissionsAsync();
+        if (!permission.granted) {
+          Alert.alert('没有相机权限', '请在系统设置里允许使用相机，或者从相册选一张照片。', [
+            { text: '知道了', style: 'cancel' },
+            { text: '去设置', onPress: () => Linking.openSettings() },
+          ]);
+          return;
+        }
       }
+
+      // 相册用的是系统自带的选择器，只会交出用户选中的那一张，不用申请权限
+      const result = fromCamera
+        ? await ImagePicker.launchCameraAsync(PICKER_OPTIONS)
+        : await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
+      if (result.canceled) return;
+
+      const compressed = await compressPhoto(result.assets[0].uri);
+      setPhoto(compressed);
+      analyze(compressed);
     } catch {
       Alert.alert('照片没有处理成功', '请重新拍一张，或者换一张照片。');
     } finally {
-      setBusy(false);
+      setBusy(false); // 不管成功、取消还是出错，都会执行到这里
     }
-  }
-
-  async function takePhoto() {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (permission.granted) {
-      await getPhoto(() => ImagePicker.launchCameraAsync(PICKER_OPTIONS));
-    } else {
-      Alert.alert('没有相机权限', '请在系统设置里允许使用相机，或者从相册选一张照片。', [
-        { text: '知道了', style: 'cancel' },
-        { text: '去设置', onPress: () => Linking.openSettings() },
-      ]);
-    }
-  }
-
-  // 系统的相册选择器只会交出用户选中的那一张，不需要申请相册权限
-  function pickFromAlbum() {
-    return getPhoto(() => ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS));
   }
 
   async function analyze(target: Photo) {
@@ -86,7 +83,7 @@ export default function NewScreen() {
         setNotice('AI 辅助判断，保存前请人工核对');
         setStep('review');
       } else {
-        fillByHand(`AI 没有发现明显隐患：${result.evidence} 如果确实有问题，可以自己填写。`);
+        fillByHand(`AI 没有发现明显隐患。${result.evidence}\n如果确实有问题，可以自己填写。`);
       }
     } catch (e) {
       if (controller.signal.aborted) return; // 是用户自己取消的，不算失败
@@ -135,8 +132,8 @@ export default function NewScreen() {
           wellId={wellId}
           busy={busy}
           onChangeWell={setWellId}
-          onTakePhoto={takePhoto}
-          onPickFromAlbum={pickFromAlbum}
+          onTakePhoto={() => getPhoto(true)}
+          onPickFromAlbum={() => getPhoto(false)}
         />
       );
     }
@@ -150,7 +147,7 @@ export default function NewScreen() {
           wellId={wellId}
           error={error}
           onRetry={() => analyze(photo)}
-          onFillByHand={() => fillByHand('没有使用 AI，请手动填写。')}
+          onFillByHand={() => fillByHand('AI 没有给出结果，请手动填写。')}
         />
       );
     }

@@ -25,7 +25,6 @@ export type NewRecord = Omit<InspectionRecord, 'id' | 'status' | 'createdAt' | '
 
 type RecordsState = {
   records: InspectionRecord[];
-  ready: boolean; // 本地数据是否已经读完
   addRecord: (input: NewRecord) => void;
   markFixed: (id: string) => void;
   removeRecord: (id: string) => void;
@@ -36,7 +35,6 @@ export const useRecords = create<RecordsState>()(
   persist(
     (set) => ({
       records: [],
-      ready: false,
 
       // 新记录放在最前面，列表就是按时间倒序
       addRecord: (input) =>
@@ -63,14 +61,10 @@ export const useRecords = create<RecordsState>()(
         set((state) => ({ records: state.records.filter((record) => record.id !== id) })),
     }),
     {
-      // persist 会在每次修改后自动存盘，下次打开时自动读回来
+      // persist 会在每次修改后自动存盘
       name: 'records', // 存在手机上的名字
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => ({ records: state.records }), // 只存记录，ready 不用存
-      onRehydrateStorage: () => () => {
-        // 读取结束就会执行，不管成功还是失败
-        useRecords.setState({ ready: true });
-      },
+      skipHydration: true, // 不自动读取，由根布局来读，读完才收起启动画面
     }
   )
 );

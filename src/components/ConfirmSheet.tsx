@@ -18,7 +18,7 @@ type Props = {
   onCancel: () => void;
 };
 
-// 从底部弹出的确认框。标记已整改和删除都用它，避免误触
+// 贴着屏幕底部的确认框。标记已整改和删除都用它，避免误触
 export function ConfirmSheet(props: Props) {
   const insets = useSafeAreaInsets();
   const { record } = props;

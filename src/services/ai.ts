@@ -1,10 +1,11 @@
 import { CATEGORIES, LEVELS, type Category, type Level } from '@/constants/hazards';
 import { API_URL, buildRequestBody } from '@/services/request.mjs';
 
-// EXPO_PUBLIC_ 开头的变量会在打包时写进应用，所以这里能读到 .env.local 里的 Key
+// EXPO_PUBLIC_ 开头的变量会在打包时写进应用。
+// 在自己电脑上运行时取自 .env.local；用 EAS 打安装包时，取自 Expo 上保存的同名变量
 const API_KEY = process.env.EXPO_PUBLIC_ZHIPU_API_KEY;
 
-const TIMEOUT_SECONDS = 30; // 手机上的 fetch 默认会一直等下去，必须自己定一个上限
+export const TIMEOUT_SECONDS = 30; // 手机上的 fetch 默认会一直等下去，必须自己定一个上限
 const MAX_RETRIES = 2; // 接口繁忙时最多再试几次
 const RETRY_DELAY_MS = 2000; // 每次重试前等多久
 
@@ -23,32 +24,24 @@ export type AiResult =
 export async function analyzePhoto(base64: string, cancelSignal: AbortSignal): Promise<AiResult> {
   if (!API_KEY) throw new Error('没有配置 API Key');
 
-  // 用户取消和超时，任何一个发生都会中断请求
-  const timeoutSignal = AbortSignal.timeout(TIMEOUT_SECONDS * 1000);
-  const signal = AbortSignal.any([cancelSignal, timeoutSignal]);
+  const timeoutSignal = AbortSignal.timeout(TIMEOUT_SECONDS * 1000); // 从现在开始计时，重试也算在内
+  let reply = await send(base64, cancelSignal, timeoutSignal);
 
-  try {
-    let reply = await send(base64, signal);
-
-    // 免费模型人多时常返回 429（访问量过大），等一会儿再试通常就好了
-    for (let retry = 0; retry < MAX_RETRIES && reply.status === 429; retry++) {
-      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
-      reply = await send(base64, signal);
-    }
-
-    const data = parseJson(reply.text);
-    if (reply.status !== 200) {
-      throw new Error(`${data?.error?.message ?? '接口返回错误'}（${reply.status}）`);
-    }
-    return checkAnswer(data?.choices?.[0]?.message?.content ?? '');
-  } catch (error) {
-    if (timeoutSignal.aborted) throw new Error(`请求超时（${TIMEOUT_SECONDS} 秒）`);
-    throw error;
+  // 免费模型人多时常返回 429（访问量过大），等一会儿再试通常就好了
+  for (let retry = 0; retry < MAX_RETRIES && reply.status === 429; retry++) {
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    reply = await send(base64, cancelSignal, timeoutSignal);
   }
+
+  const data = parseJson(reply.text);
+  if (reply.status !== 200) {
+    throw new Error(`${data?.error?.message ?? '接口返回错误'}（${reply.status}）`);
+  }
+  return checkAnswer(data?.choices?.[0]?.message?.content ?? '');
 }
 
 // 发一次请求，返回状态码和原始文字
-async function send(base64: string, signal: AbortSignal) {
+async function send(base64: string, cancelSignal: AbortSignal, timeoutSignal: AbortSignal) {
   try {
     const response = await fetch(API_URL, {
       method: 'POST',
@@ -57,11 +50,12 @@ async function send(base64: string, signal: AbortSignal) {
         Authorization: `Bearer ${API_KEY}`,
       },
       body: JSON.stringify(buildRequestBody(base64)),
-      signal,
+      signal: AbortSignal.any([cancelSignal, timeoutSignal]), // 取消和超时，任何一个发生都会中断请求
     });
     return { status: response.status, text: await response.text() };
   } catch {
-    throw new Error('网络连接失败');
+    // 走到这里有三种可能：用户取消、超时、断网。取消由页面自己处理，这里只区分后两种
+    throw new Error(timeoutSignal.aborted ? `请求超时（${TIMEOUT_SECONDS} 秒）` : '网络连接失败');
   }
 }
 
@@ -75,6 +69,7 @@ function checkAnswer(answer: string): AiResult {
   }
 
   const valid =
+    data?.hasHazard === true &&
     CATEGORIES.includes(data?.category) &&
     LEVELS.includes(data?.level) &&
     isFilled(data?.evidence) &&
