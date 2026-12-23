@@ -2,10 +2,10 @@
 
 本仓库是西南石油大学《移动应用开发》课程期末作业。动手之前先读这几份文档：
 
-- [开发计划](docs/plan.md)：范围、页面、数据结构、七个阶段和过关标准
+- [README](README.md)：功能、技术架构、怎么运行
+- [开发计划](docs/plan.md)：范围、界面约定、七个阶段和过关标准
 - [协作约定](docs/workflow.md)：人和各个 AI 工具的分工，代码怎么流转
-- [评分对照](docs/rubric.md)：课程评分标准和对应做法
-- [页面设计稿](docs/design.md)：九个页面的布局构想
+- [评分对照](docs/rubric.md)：课程评分标准和自检清单
 
 对所有 AI 编程工具的要求：
 
@@ -16,7 +16,7 @@
 - 关键代码写中文注释，保证作者能逐行讲清。
 - 推送前运行 `npx tsc --noEmit` 和 `npx expo export --platform ios --platform android`，都要通过。全新克隆后先运行一次 `npx expo customize tsconfig.json` 生成类型声明，否则 `tsc` 会报找不到 `.css` 模块。
 - 不运行 `npm audit fix --force`，它会把 Expo 降到 SDK 52。
-- 提交作者写 theLucius7，写法见协作约定第 4 节。
+- 提交作者写 theLucius7，写法见协作约定第 3 节。
 
 以下是 Expo 模板自带的说明。
 
