@@ -14,6 +14,9 @@
 - 不提交 `.env`、`.env.local` 和任何密钥，也不把密钥写进代码、文档或截图。
 - 不编造演示数据、截图或问题日志。示例数据要标明用途。
 - 关键代码写中文注释，保证作者能逐行讲清。
+- 推送前运行 `npx tsc --noEmit` 和 `npx expo export --platform ios --platform android`，都要通过。全新克隆后先运行一次 `npx expo customize tsconfig.json` 生成类型声明，否则 `tsc` 会报找不到 `.css` 模块。
+- 不运行 `npm audit fix --force`，它会把 Expo 降到 SDK 52。
+- 提交作者写 theLucius7，写法见协作约定第 4 节。
 
 以下是 Expo 模板自带的说明。
 

@@ -36,6 +36,7 @@
 
 - 分支名：`stage-编号-简述`，例如 `stage-1-skeleton`。
 - 提交信息写清做了什么，例如 `阶段 1：路由骨架和四个空页面`。
+- 提交作者统一写 `theLucius7 <59860644+theLucius7@users.noreply.github.com>`。AI 参与编写的提交，在提交信息末尾保留 AI 的 `Co-Authored-By` 行。
 - 不提交：`.env.local`、`node_modules`、构建产物。
 
 ## 5. 公开仓库的注意事项

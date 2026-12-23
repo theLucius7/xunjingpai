@@ -65,14 +65,18 @@
 
 需要 Node.js 22.13 以上，手机上安装 Expo Go。目前运行起来看到的是 Expo 模板的欢迎页。
 
+iPhone 装好 Expo Go 后先关掉 App 自动更新：商店版计划在 2027 年 1 月初换成 SDK 59，换了就打不开本项目。
+
 ```bash
 git clone https://github.com/theLucius7/xunjingpai.git
 cd xunjingpai
-npm install
+npm ci
 npx expo start
 ```
 
-用手机扫描终端里的二维码打开。iPhone 需要先在电脑上运行 `npx expo login`，并在 Expo Go 里登录同一个账号。
+`npm ci` 最后提示的漏洞来自 Expo 的打包工具，可以忽略。不要照提示运行 `npm audit fix --force`，它会把 Expo 降到 SDK 52，项目就启动不了。
+
+用手机扫描终端里的二维码打开。iPhone 需要先在电脑上运行 `npx expo login`，并在 Expo Go 里登录同一个账号。手机连不上电脑时（例如校园网不允许设备互访），改用 `npx expo start --tunnel`，同样需要先登录。
 
 AI 识别需要智谱开放平台的 API Key。在项目根目录新建 `.env.local`，写入：
 
@@ -86,6 +90,14 @@ EXPO_PUBLIC_ZHIPU_API_KEY=你的Key
 
 ```bash
 node --env-file=.env.local tools/test-ai.mjs 照片路径.jpg
+```
+
+如果返回 429 并提示“访问量过大”，是免费模型正忙，过一会儿再试，和 Key、照片无关。
+
+接口只收 JPG 和 PNG。iPhone 拍的 HEIC 照片，可以在 Mac 上先转成 JPG 并缩小：
+
+```bash
+sips -s format jpeg -Z 1280 原图.HEIC --out 照片.jpg
 ```
 
 ## 说明
