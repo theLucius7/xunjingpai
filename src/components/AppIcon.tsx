@@ -11,6 +11,7 @@ const ICONS = {
   list: pair('list.bullet', 'format_list_bulleted'),
   chart: pair('chart.bar', 'bar_chart'),
   camera: pair('camera', 'photo_camera'),
+  photo: pair('photo', 'image'),
   check: pair('checkmark', 'check'),
   // 下面八个对应八种隐患类别
   leak: pair('drop', 'water_drop'),

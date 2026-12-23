@@ -5,7 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppButton } from '@/components/AppButton';
 import { formatDateTime } from '@/components/format-time';
 import { LevelTag } from '@/components/LevelTag';
+import { PhotoCard } from '@/components/PhotoCard';
 import { Colors } from '@/constants/theme';
+import { getPhotoUri } from '@/services/image';
 import { useRecords } from '@/store/records';
 
 export default function RecordScreen() {
@@ -21,9 +23,13 @@ export default function RecordScreen() {
   return (
     <View style={styles.page}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.photo}>
-          <Text style={styles.label}>照片在阶段 3 接入</Text>
-        </View>
+        {record.photoUri === '' ? (
+          <View style={styles.photo}>
+            <Text style={styles.label}>开发用示例，没有照片</Text>
+          </View>
+        ) : (
+          <PhotoCard uri={getPhotoUri(record.photoUri)} label={record.wellId} />
+        )}
 
         <Text style={styles.category}>{record.category}</Text>
         <View style={styles.tags}>

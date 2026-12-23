@@ -24,6 +24,7 @@ export default function RootLayout() {
         screenOptions={{
           headerStyle: { backgroundColor: Colors.page },
           headerTintColor: Colors.text,
+          headerTitleStyle: { fontWeight: '700' },
           headerShadowVisible: false,
           headerBackButtonDisplayMode: 'minimal', // 返回键只显示箭头
           contentStyle: { backgroundColor: Colors.page },

@@ -33,6 +33,14 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 160
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "用来拍摄现场的可疑部位，照片会交给 AI 辅助判断。",
+          "photosPermission": "用来选取已经拍好的现场照片，照片会交给 AI 辅助判断。",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

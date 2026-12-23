@@ -6,18 +6,27 @@ import { Colors } from '@/constants/theme';
 type Props = {
   title: string;
   icon?: IconName;
+  outline?: boolean; // 次要操作用白底描边，主要操作用深色底
+  disabled?: boolean;
   onPress: () => void;
 };
 
 // 各页面底部的大按钮
-export function AppButton({ title, icon, onPress }: Props) {
+export function AppButton({ title, icon, outline = false, disabled = false, onPress }: Props) {
+  const color = outline ? Colors.text : Colors.card;
+
   return (
     <Pressable
       accessibilityRole="button"
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-      {icon && <AppIcon name={icon} color={Colors.card} />}
-      <Text style={styles.title}>{title}</Text>
+      style={({ pressed }) => [
+        styles.button,
+        outline && styles.outline,
+        (pressed || disabled) && styles.dimmed,
+      ]}>
+      {icon && <AppIcon name={icon} color={color} />}
+      <Text style={[styles.title, { color }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -25,6 +34,8 @@ export function AppButton({ title, icon, onPress }: Props) {
 const styles = StyleSheet.create({
   button: {
     minHeight: 52,
+    borderWidth: 1,
+    borderColor: Colors.text,
     borderRadius: 14,
     flexDirection: 'row',
     alignItems: 'center',
@@ -32,12 +43,14 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: Colors.text,
   },
-  pressed: {
-    opacity: 0.7,
+  outline: {
+    backgroundColor: Colors.card,
+  },
+  dimmed: {
+    opacity: 0.6,
   },
   title: {
     fontSize: 16,
     fontWeight: '700',
-    color: Colors.card,
   },
 });
