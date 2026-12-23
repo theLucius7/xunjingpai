@@ -152,7 +152,7 @@ flowchart TD
 | 安卓 14 模拟器，装安装包 | 系统相册、拍照、键盘、保存；重启后记录还在；系统字号 1.3 倍和 2 倍 | 通过。字号 2 倍时，底部“记录”“统计”两个字被切掉一点，不影响操作，没有改 |
 | 电脑浏览器 | 主流程，用真实照片和真接口；各种失败、连点、本地数据损坏 | 通过 |
 | 一份新下载的代码 | 按[本地运行](#本地运行)安装、启动；类型检查；打包 iOS 和安卓的代码 | 通过 |
-| iPhone 和安卓手机 | 按[过关标准](docs/plan.md#2-阶段和过关标准)逐项验收 | **还没有测** |
+| iPhone 和安卓手机 | 按[真机验收步骤](docs/plan.md#3-真机验收步骤)逐步做 | **还没有测** |
 | Expo 的服务器 | [打安卓安装包](#打安卓安装包)。模拟器里装的那个，是 Claude 在自己的环境里编译的 | **还没有试** |
 
 ## 局限和改进
@@ -248,7 +248,7 @@ npx eas-cli@latest build --platform android --profile preview
 | [评分对照](docs/rubric.md) | 课程要求的原文，答辩前的自检清单 |
 | [代码导读](docs/code-guide.md) | 按什么顺序读代码，自测问题，怎么演示 |
 | [问题日志](docs/issue-log.md) | 真实出现过的问题：现象、定位、方案、验证 |
-| [开发计划](docs/plan.md) | 范围，七个阶段的过关标准和进度，答辩安排 |
+| [开发计划](docs/plan.md) | 范围，七个阶段的过关标准和进度，真机验收步骤，答辩安排 |
 | [协作约定](docs/workflow.md) | 人和各个 AI 工具的分工，Git 约定 |
 
 `LICENSE` 是 Expo 项目模板自带的 MIT 许可证，不包括照片。照片都取自 Google 的 Open Images 数据集，作者和许可证按数据集里的记录标在图下。[电线照片](docs/images/loose-wires.jpg)没有放在上面，拍的是一辆房车里没接好的电线，不是油田，作者是 [Andrew Fresh](https://www.flickr.com/photos/afresh1/4513262282)，[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)。
