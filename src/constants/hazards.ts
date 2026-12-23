@@ -1,6 +1,7 @@
 import type { IconName } from '@/components/AppIcon';
 
-// 隐患类别是固定列表，AI 和人工都只能从里面选
+// 隐患类别是固定列表，AI 和人工都只能从里面选。
+// 改这里时，提示词里的类别也要一起改（src/services/request.mjs）
 export const CATEGORIES = [
   '井口渗漏',
   '防护设施缺失',

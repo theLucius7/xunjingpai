@@ -1,32 +1,53 @@
 import * as ImagePicker from 'expo-image-picker';
-import { useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router, Stack } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Linking } from 'react-native';
 
-import { AppButton } from '@/components/AppButton';
-import { AppIcon } from '@/components/AppIcon';
-import { ChipGroup } from '@/components/ChipGroup';
-import { PhotoCard } from '@/components/PhotoCard';
-import { Colors } from '@/constants/theme';
+import { AnalyzingStep } from '@/components/AnalyzingStep';
+import { FailedStep } from '@/components/FailedStep';
+import type { HazardDraft } from '@/components/HazardForm';
+import { PickStep } from '@/components/PickStep';
+import { ReviewStep } from '@/components/ReviewStep';
 import { WELLS } from '@/constants/wells';
-import { compressPhoto, type Photo } from '@/services/image';
+import { analyzePhoto } from '@/services/ai';
+import { compressPhoto, savePhoto, type Photo } from '@/services/image';
+import { useRecords } from '@/store/records';
 
 // 只要照片，不要视频。先拿原图，压缩统一放在 compressPhoto 里做
 const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
 
+const EMPTY_DRAFT: HazardDraft = { category: null, level: null, evidence: '', suggestion: '' };
+
+// 新建巡检：选井号拍照 → AI 分析 → 人工核对 → 保存。
+// 这个文件只管流程和数据，每一步的界面在 components 里各有一个组件
 export default function NewScreen() {
-  const insets = useSafeAreaInsets();
+  const addRecord = useRecords((state) => state.addRecord);
+
+  const [step, setStep] = useState<'pick' | 'analyzing' | 'failed' | 'review'>('pick');
+  const [busy, setBusy] = useState(false); // 正在处理照片或保存，这时按钮不响应，避免连点
   const [wellId, setWellId] = useState(WELLS[0]);
   const [photo, setPhoto] = useState<Photo | null>(null);
-  const [busy, setBusy] = useState(false); // 正在打开相机或处理照片，这时不响应点击
+  const [error, setError] = useState('');
+  const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const [aiAssisted, setAiAssisted] = useState(false);
+  const [notice, setNotice] = useState('');
 
-  // 拿到照片并压缩。拍照和选图只有打开方式不同，后面的处理都一样
+  const request = useRef<AbortController | null>(null); // 正在进行的 AI 请求，取消时要用到
+
+  // 离开页面时，把还没完成的请求也取消掉
+  useEffect(() => {
+    return () => request.current?.abort();
+  }, []);
+
+  // 拿到照片并压缩，然后开始分析。拍照和选图只有打开方式不同，后面都一样
   async function getPhoto(open: () => Promise<ImagePicker.ImagePickerResult>) {
     setBusy(true);
     try {
       const result = await open();
       if (!result.canceled) {
-        setPhoto(await compressPhoto(result.assets[0]));
+        const compressed = await compressPhoto(result.assets[0]);
+        setPhoto(compressed);
+        analyze(compressed);
       }
     } catch {
       Alert.alert('照片没有处理成功', '请重新拍一张，或者换一张照片。');
@@ -52,119 +73,106 @@ export default function NewScreen() {
     return getPhoto(() => ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS));
   }
 
-  if (photo) {
+  async function analyze(target: Photo) {
+    const controller = new AbortController();
+    request.current = controller;
+    setStep('analyzing');
+    try {
+      const result = await analyzePhoto(target.base64, controller.signal);
+      if (result.hasHazard) {
+        const { category, level, evidence, suggestion } = result;
+        setDraft({ category, level, evidence, suggestion });
+        setAiAssisted(true);
+        setNotice('AI 辅助判断，保存前请人工核对');
+        setStep('review');
+      } else {
+        fillByHand(`AI 没有发现明显隐患：${result.evidence} 如果确实有问题，可以自己填写。`);
+      }
+    } catch (e) {
+      if (controller.signal.aborted) return; // 是用户自己取消的，不算失败
+      setError(e instanceof Error ? e.message : String(e));
+      setStep('failed');
+    }
+  }
+
+  // 改成手动填写：清空表单，照片保留
+  function fillByHand(reason: string) {
+    setDraft(EMPTY_DRAFT);
+    setAiAssisted(false);
+    setNotice(reason);
+    setStep('review');
+  }
+
+  function cancelAnalysis() {
+    request.current?.abort();
+    fillByHand('已取消 AI 分析，可以手动填写，也可以重新分析。');
+  }
+
+  function save() {
+    const { category, level } = draft;
+    const evidence = draft.evidence.trim();
+    const suggestion = draft.suggestion.trim();
+    if (!photo || !category || !level || !evidence || !suggestion) {
+      Alert.alert('还没有填完', '请选好隐患类别和风险等级，并填写判断依据和整改建议。');
+      return;
+    }
+
+    setBusy(true); // 保存成功后页面就关了，不用再改回来
+    try {
+      const photoUri = savePhoto(photo.uri);
+      addRecord({ wellId, photoUri, category, level, evidence, suggestion, aiAssisted });
+      router.back(); // 回到记录列表，新记录排在最前面
+    } catch {
+      setBusy(false);
+      Alert.alert('保存失败', '照片没有存进手机，请检查存储空间后再试。');
+    }
+  }
+
+  function renderStep() {
+    if (step === 'pick' || !photo) {
+      return (
+        <PickStep
+          wellId={wellId}
+          busy={busy}
+          onChangeWell={setWellId}
+          onTakePhoto={takePhoto}
+          onPickFromAlbum={pickFromAlbum}
+        />
+      );
+    }
+    if (step === 'analyzing') {
+      return <AnalyzingStep photoUri={photo.uri} wellId={wellId} onCancel={cancelAnalysis} />;
+    }
+    if (step === 'failed') {
+      return (
+        <FailedStep
+          photoUri={photo.uri}
+          wellId={wellId}
+          error={error}
+          onRetry={() => analyze(photo)}
+          onFillByHand={() => fillByHand('没有使用 AI，请手动填写。')}
+        />
+      );
+    }
     return (
-      <View style={styles.page}>
-        <PhotoCard uri={photo.uri} label={wellId} onRetake={() => setPhoto(null)} />
-        <Text style={styles.note}>照片已压缩，AI 分析在阶段 4 接入</Text>
-      </View>
+      <ReviewStep
+        photoUri={photo.uri}
+        wellId={wellId}
+        notice={notice}
+        draft={draft}
+        busy={busy}
+        onChangeDraft={setDraft}
+        onRetake={() => setStep('pick')}
+        onAnalyze={() => analyze(photo)}
+        onSave={save}
+      />
     );
   }
 
   return (
-    <View style={[styles.page, { paddingBottom: insets.bottom + 12 }]}>
-      <StepTitle number={1} text="选井号或站点" />
-      <ChipGroup options={WELLS} value={wellId} onChange={setWellId} />
-
-      <StepTitle number={2} text="拍下可疑部位" />
-      <Pressable
-        accessibilityRole="button"
-        disabled={busy}
-        onPress={takePhoto}
-        style={({ pressed }) => [styles.cameraBox, pressed && styles.pressed]}>
-        <View style={styles.cameraCircle}>
-          {busy ? (
-            <ActivityIndicator size="large" color={Colors.card} />
-          ) : (
-            <AppIcon name="camera" color={Colors.card} size={36} />
-          )}
-        </View>
-        <Text style={styles.cameraTitle}>{busy ? '正在处理照片' : '拍照'}</Text>
-        <Text style={styles.note}>对准可疑部位，尽量拍清楚</Text>
-      </Pressable>
-
-      <AppButton
-        title="从相册选择"
-        icon="photo"
-        outline
-        disabled={busy}
-        onPress={pickFromAlbum}
-      />
-      <Text style={styles.note}>照片会先压缩，再交给 AI 分析</Text>
-    </View>
+    <>
+      <Stack.Screen options={{ title: step === 'review' ? '核对隐患信息' : '新建巡检' }} />
+      {renderStep()}
+    </>
   );
 }
-
-// 步骤标题：深色圆圈里的数字加一句说明
-function StepTitle({ number, text }: { number: number; text: string }) {
-  return (
-    <View style={styles.step}>
-      <Text style={styles.stepNumber}>{number}</Text>
-      <Text style={styles.stepText}>{text}</Text>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  page: {
-    flex: 1,
-    gap: 12,
-    padding: 16,
-  },
-  step: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 4,
-  },
-  stepNumber: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    overflow: 'hidden',
-    textAlign: 'center',
-    lineHeight: 22,
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.card,
-    backgroundColor: Colors.text,
-  },
-  stepText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.text,
-  },
-  cameraBox: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: Colors.outline,
-    borderRadius: 18,
-    backgroundColor: Colors.card,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  cameraCircle: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.text,
-  },
-  cameraTitle: {
-    marginTop: 6,
-    fontSize: 22,
-    fontWeight: '700',
-    color: Colors.text,
-  },
-  note: {
-    textAlign: 'center',
-    fontSize: 13,
-    color: Colors.textSecondary,
-  },
-});

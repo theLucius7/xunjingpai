@@ -6,20 +6,8 @@
 //   node --env-file=.env.local tools/test-ai.mjs 照片路径.jpg
 
 import { readFile, stat } from 'node:fs/promises';
-
-const API_URL = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
-const MODEL = 'glm-4.6v-flash';
-
-// 提示词：规定模型的角色、可选的隐患类别，以及必须返回的 JSON 字段。
-// 以后 App 里用的也是这段，改提示词只改这一处。
-const PROMPT = `你是油田安全巡检助手。请根据照片判断是否存在安全隐患。
-只输出一个 JSON 对象，不要输出任何其他文字。字段如下：
-- hasHazard：true 或 false
-- category：只能从这些类别里选一个：井口渗漏、防护设施缺失、压力表异常、消防器材异常、劳保穿戴不规范、警示标识缺失、电气线路隐患、其他
-- level：只能是 "低"、"中"、"高" 之一
-- evidence：判断依据，说明你在照片里看到了什么，不超过 60 个字
-- suggestion：整改建议，不超过 60 个字
-如果照片和油田现场无关，或者看不清，hasHazard 填 false，并在 evidence 里说明原因。`;
+// 地址、模型和提示词跟应用共用一份，所以这里测通了，手机上发的也是同样的内容
+import { API_URL, buildRequestBody } from '../src/services/request.mjs';
 
 // 1. 读取 API Key 和照片路径
 const apiKey = process.env.EXPO_PUBLIC_ZHIPU_API_KEY;
@@ -52,18 +40,7 @@ try {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: [
-        {
-          role: 'user',
-          content: [
-            { type: 'image_url', image_url: { url: base64 } },
-            { type: 'text', text: PROMPT },
-          ],
-        },
-      ],
-    }),
+    body: JSON.stringify(buildRequestBody(base64)),
     signal: AbortSignal.timeout(60_000),
   });
 } catch (error) {

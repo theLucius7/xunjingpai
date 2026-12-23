@@ -13,6 +13,10 @@ const ICONS = {
   camera: pair('camera', 'photo_camera'),
   photo: pair('photo', 'image'),
   check: pair('checkmark', 'check'),
+  retry: pair('arrow.clockwise', 'refresh'),
+  info: pair('info.circle', 'info'),
+  up: pair('chevron.up', 'keyboard_arrow_up'),
+  down: pair('chevron.down', 'keyboard_arrow_down'),
   // 下面八个对应八种隐患类别
   leak: pair('drop', 'water_drop'),
   guard: pair('shield', 'shield'),

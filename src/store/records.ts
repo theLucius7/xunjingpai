@@ -15,6 +15,7 @@ export type InspectionRecord = {
   level: Level;
   evidence: string; // 判断依据
   suggestion: string; // 整改建议
+  aiAssisted: boolean; // 初稿是不是 AI 给的，手动填写的为 false
   status: '待整改' | '已整改';
   createdAt: number; // 创建时间，毫秒时间戳
   fixedAt: number | null; // 整改时间，未整改时为空

@@ -54,11 +54,12 @@
 |---|---|
 | `id` | 唯一标识 |
 | `wellId` | 井号或站点 |
-| `photoUri` | 照片在应用目录里的路径 |
+| `photoUri` | 照片在应用目录里的文件名，显示时再拼出完整路径 |
 | `category` | 隐患类别 |
 | `level` | 风险等级：低 / 中 / 高 |
 | `evidence` | 判断依据 |
 | `suggestion` | 整改建议 |
+| `aiAssisted` | 初稿是否由 AI 给出，手动填写的为否 |
 | `status` | 待整改 / 已整改 |
 | `createdAt` | 创建时间 |
 | `fixedAt` | 整改时间，未整改时为空 |
@@ -89,7 +90,8 @@ src/
     new.tsx               新建巡检
     record/[id].tsx       记录详情
   store/records.ts        唯一数据源
-  services/ai.ts          提示词、请求、返回内容校验
+  services/ai.ts          请求、超时和重试、返回内容校验
+  services/request.mjs    接口地址、模型、提示词，应用和测试脚本共用
   services/image.ts       压缩、保存照片
   components/             LevelTag、HazardCard、StateView、ConfirmSheet
   constants/              井号列表、隐患类别

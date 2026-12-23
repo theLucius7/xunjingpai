@@ -1,0 +1,38 @@
+// 发给智谱接口的内容：地址、模型、提示词、请求体。
+// 应用（ai.ts）和电脑上的测试脚本（tools/test-ai.mjs）共用这一份，改提示词只改这一处。
+// 用 .mjs 而不是 .ts，是因为测试脚本由 Node 直接运行。
+
+export const API_URL = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
+
+const MODEL = 'glm-4.6v-flash';
+
+// 规定模型的角色、可选的隐患类别，以及必须返回的 JSON 字段。
+// 类别和等级要与 src/constants/hazards.ts 一致，否则应用会判定返回内容不合格。
+const PROMPT = `你是油田安全巡检助手。请根据照片判断是否存在安全隐患。
+只输出一个 JSON 对象，不要输出任何其他文字。字段如下：
+- hasHazard：true 或 false
+- category：只能从这些类别里选一个：井口渗漏、防护设施缺失、压力表异常、消防器材异常、劳保穿戴不规范、警示标识缺失、电气线路隐患、其他
+- level：只能是 "低"、"中"、"高" 之一
+- evidence：判断依据，说明你在照片里看到了什么，不超过 60 个字
+- suggestion：整改建议，不超过 60 个字
+如果照片和油田现场无关，或者看不清，hasHazard 填 false，并在 evidence 里说明原因。`;
+
+/**
+ * 拼出请求体。照片以 Base64 字符串的形式放在提示词前面。
+ * @param {string} base64
+ */
+export function buildRequestBody(base64) {
+  return {
+    model: MODEL,
+    thinking: { type: 'disabled' }, // 关掉深度思考，回答更快
+    messages: [
+      {
+        role: 'user',
+        content: [
+          { type: 'image_url', image_url: { url: base64 } },
+          { type: 'text', text: PROMPT },
+        ],
+      },
+    ],
+  };
+}
