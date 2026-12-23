@@ -64,7 +64,7 @@ export default function NewScreen() {
       setPhoto(compressed);
       analyze(compressed);
     } catch {
-      Alert.alert('照片没有处理成功', '请重新拍一张，或者换一张照片。');
+      Alert.alert('照片没有处理成功', '请重新拍一张，或者换一张照片。', [{ text: '知道了' }]);
     } finally {
       setBusy(false); // 不管成功、取消还是出错，都会执行到这里
     }
@@ -110,7 +110,9 @@ export default function NewScreen() {
     const evidence = draft.evidence.trim();
     const suggestion = draft.suggestion.trim();
     if (!photo || !category || !level || !evidence || !suggestion) {
-      Alert.alert('还没有填完', '请选好隐患类别和风险等级，并填写判断依据和整改建议。');
+      Alert.alert('还没有填完', '请选好隐患类别和风险等级，并填写判断依据和整改建议。', [
+        { text: '知道了' },
+      ]);
       return;
     }
 
@@ -121,7 +123,7 @@ export default function NewScreen() {
       router.dismissTo('/'); // 回到记录列表，新记录排在最前面
     } catch {
       setBusy(false);
-      Alert.alert('保存失败', '照片没有存进手机，请检查存储空间后再试。');
+      Alert.alert('保存失败', '照片没有存进手机，请检查存储空间后再试。', [{ text: '知道了' }]);
     }
   }
 

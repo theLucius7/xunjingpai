@@ -1,5 +1,5 @@
 import { SymbolView, type AndroidSymbol, type SFSymbol } from 'expo-symbols';
-import type { ColorValue } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, type ColorValue } from 'react-native';
 
 // iOS 用系统的 SF Symbols，安卓和网页用 Material Symbols，同一个图标两边名字不同。
 // 在这里对应一次，页面里只写我们自己起的名字。
@@ -37,5 +37,26 @@ type Props = {
 };
 
 export function AppIcon({ name, color, size = 22 }: Props) {
-  return <SymbolView name={ICONS[name]} tintColor={color} size={size} />;
+  const { fontScale } = useWindowDimensions(); // 系统设置里的字号倍数，标准字号是 1
+
+  // 安卓上的图标是用字体画的，会跟着系统字号变大，超出方框的部分就被裁掉。
+  // 所以先按倍数缩小，变大之后就装得下了。iOS 的图标不受字号影响
+  const drawSize = Platform.OS === 'android' ? size / fontScale : size;
+
+  return (
+    <SymbolView
+      name={ICONS[name]}
+      tintColor={color}
+      size={drawSize}
+      style={[styles.box, { width: size, height: size }]}
+    />
+  );
 }
+
+const styles = StyleSheet.create({
+  // 安卓 14 起，大图标放大得少一些，会比方框小，所以居中放
+  box: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
