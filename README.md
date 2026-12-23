@@ -4,7 +4,11 @@
 
 > 西南石油大学（SWPU）《移动应用开发》课程期末作业。
 
-**当前状态**：规划阶段。仓库里目前只有规划文档，应用代码从阶段 0 完成后开始提交。
+**当前状态**：阶段 0。仓库里有规划文档、页面设计稿和 Expo SDK 58 的空项目，功能代码从阶段 1 开始提交。
+
+![九个页面的设计稿总览](docs/design/overview.png)
+
+上图是开发前的页面设计稿，不是应用截图。各页面的大图和说明见[页面设计稿](docs/design.md)。
 
 ## 这个应用解决什么问题
 
@@ -52,13 +56,14 @@
 | 文档 | 内容 |
 |---|---|
 | [开发计划](docs/plan.md) | 范围、主流程、页面、数据结构、技术方案、七个阶段和过关标准 |
+| [页面设计稿](docs/design.md) | 九个页面的布局构想和说明 |
 | [协作约定](docs/workflow.md) | 人和各个 AI 工具的分工、每个阶段怎么流转、Git 约定 |
 | [评分对照](docs/rubric.md) | 课程答辩评分标准，以及本项目逐项对应的做法 |
 | [问题日志](docs/issue-log.md) | 开发中真实遇到的问题：现象、定位、方案、验证 |
 
 ## 本地运行
 
-应用代码提交后，按下面的步骤运行。需要 Node.js 22.13 以上，手机上安装 Expo Go。
+需要 Node.js 22.13 以上，手机上安装 Expo Go。目前运行起来看到的是 Expo 模板的欢迎页。
 
 ```bash
 git clone https://github.com/theLucius7/xunjingpai.git
@@ -75,7 +80,13 @@ AI 识别需要智谱开放平台的 API Key。在项目根目录新建 `.env.lo
 EXPO_PUBLIC_ZHIPU_API_KEY=你的Key
 ```
 
-`.env.local` 会被 `.gitignore` 忽略，不进入仓库。
+`.env.local` 已被 `.gitignore` 忽略，不进入仓库。
+
+识图接口可以先在电脑上单独测试，找一张 1 MB 以内的 JPG：
+
+```bash
+node --env-file=.env.local tools/test-ai.mjs 照片路径.jpg
+```
 
 ## 说明
 
