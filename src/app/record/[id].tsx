@@ -4,7 +4,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/AppButton';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
-import { formatDateTime } from '@/components/format-time';
 import { LevelTag } from '@/components/LevelTag';
 import { PageBody } from '@/components/PageBody';
 import { PhotoCard } from '@/components/PhotoCard';
@@ -12,6 +11,7 @@ import { StateView } from '@/components/StateView';
 import { cardStyle, Colors } from '@/constants/theme';
 import { deletePhoto, getPhotoUri } from '@/services/image';
 import { useRecords } from '@/store/records';
+import { formatDateTime } from '@/utils/format-time';
 
 export default function RecordScreen() {
   const { id } = useLocalSearchParams<{ id: string }>(); // 文件名里的 [id] 就是这个参数

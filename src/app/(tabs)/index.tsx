@@ -4,11 +4,11 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/AppButton';
-import { formatToday, formatWeekday } from '@/components/format-time';
 import { HazardCard } from '@/components/HazardCard';
 import { StateView } from '@/components/StateView';
 import { cardStyle, Colors } from '@/constants/theme';
 import { getStats, useRecords } from '@/store/records';
+import { formatToday, formatWeekday } from '@/utils/format-time';
 
 const FILTERS = ['全部', '待整改', '已整改'] as const;
 

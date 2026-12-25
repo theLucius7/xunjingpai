@@ -2,12 +2,12 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { formatToday } from '@/components/format-time';
 import { LevelTag } from '@/components/LevelTag';
 import { StateView } from '@/components/StateView';
 import { LEVEL_COLORS } from '@/constants/hazards';
 import { cardStyle, Colors } from '@/constants/theme';
 import { getStats, useRecords } from '@/store/records';
+import { formatToday } from '@/utils/format-time';
 
 export default function StatsScreen() {
   const insets = useSafeAreaInsets();

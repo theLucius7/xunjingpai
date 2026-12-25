@@ -2,10 +2,10 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/AppButton';
-import { formatRelative } from '@/components/format-time';
 import { LevelTag } from '@/components/LevelTag';
 import { Colors } from '@/constants/theme';
 import type { InspectionRecord } from '@/store/records';
+import { formatRelative } from '@/utils/format-time';
 
 type Props = {
   visible: boolean;
