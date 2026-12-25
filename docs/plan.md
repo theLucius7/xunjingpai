@@ -1,8 +1,8 @@
 # 开发计划
 
-> 开发前定下的规划，写于 2026-12-23。功能和技术方案都已实现，写在 [README](../README.md) 里；这里只留范围、阶段、真机验收步骤和答辩安排。
+开发前定下的规划，写于 2026-12-23。功能和技术方案都已实现，见 [README](../README.md)。
 
-## 1. 范围
+## 范围
 
 **使用者**：油田一线巡检人员，尤其是经验不足的新员工。班组长或安全员通过统计页了解整改情况。
 
@@ -18,16 +18,16 @@
 - 后端服务器、地图、推送。
 - 流式输出、示功图识别。主流程稳定后再考虑。
 
-**界面约定**
+## 界面约定
 
 - 界面以黑白灰为主，红色和橙色只用于风险等级和删除操作。
 - 风险等级始终带“高 / 中 / 低”文字，不只靠颜色区分。
 - 主要按钮放在屏幕下半部，方便单手操作。
 - AI 的结果必须经人工核对才能保存。
 
-## 2. 阶段
+## 阶段
 
-七个阶段的代码都已合并到 `main`。每个阶段要通过哪几步真机验收才算过关，看[第 3 节](#3-真机验收步骤)每一步的括号。
+七个阶段的代码都已合并到 `main`。每个阶段要通过哪几步真机验收才算过关，看[真机验收步骤](testing.md#真机验收步骤)里每一步的括号。
 
 | 阶段 | 内容 |
 |---|---|
@@ -37,60 +37,25 @@
 | 3 拍照 | 拍照和选图、压缩、存进应用目录、权限被拒时的提示 |
 | 4 AI | 分析、结果可修改、确认保存；失败时重试或手动填写 |
 | 5 闭环 | 标记已整改、删除、确认弹层、空态、统计 |
-| 6 收尾 | 文档、真机截图、问题日志、最终 APK、彩排和模拟答辩 |
+| 6 收尾 | 文档、真机截图、问题日志、最终安装包、彩排和模拟答辩 |
 
-## 3. 真机验收步骤
-
-做完并且达到过关标准，才勾选一步。要用的命令在 README 的[运行和打包](../README.md#运行和打包)里。哪一步没过，先截图，再记进[问题日志](issue-log.md)。
-
-**iPhone + Expo Go**
-
-- [ ] **第 1 步 电脑准备**（阶段 0）：拉取 `main`，装好依赖，在 `.env.local` 里放好 Key，用 `tools/test-ai.mjs` 请求一次接口。
-  - 过关标准：终端打印“解析成功”。
-  - 没过：两个模型都返回 429，过几分钟再试；返回 401，说明 Key 不对。
-- [ ] **第 2 步 打开应用**（阶段 0、1）：电脑和 iPhone 登录同一个 Expo 账号，启动后用 iPhone 扫码，在“记录”“统计”和新建页之间来回切。
-  - 过关标准：两个 Tab 都显示空态，来回跳没有报错。
-  - 没过：连不上电脑，改用 `npx expo start --tunnel`。
-- [ ] **第 3 步 拍照到保存**（阶段 3、4）：点“拍照”，先不给相机权限；到系统设置里允许 Expo Go 使用相机，再对着电脑屏幕上的[电线照片](images/loose-wires.jpg)拍一张；等 AI 分析完，改一处再保存。最后用“从相册选择”再存一条。
-  - 过关标准：不给权限时弹出“没有相机权限”；照片方向正确；新记录排在最前面，内容是改过的。
-  - 没过：AI 的结果不合适，点“重新分析”或者当场改；没有弹出权限提示，说明以前允许过，留到第 7 步再测。
-- [ ] **第 4 步 数据同步**（阶段 2、5）：把一条标记为已整改，先取消一次，再确认；从后台划掉 Expo Go 后重新打开；最后删除一条。
-  - 过关标准：取消时什么都不变；确认后详情、列表、统计一起变；重开后记录、照片和状态都在；删除后三处都没有这一条。
-- [ ] **第 5 步 断网和取消**（阶段 4）：应用开着时打开飞行模式，Wi-Fi 也要断开，拍一张；点“手动填写”，先空着保存，再填好保存。恢复网络后再拍一张，分析时点“取消”。
-  - 过关标准：断网时进入“分析失败”，照片还在；空着保存会提示“还没有填完”；取消后可以接着手动填写。
-
-**安卓手机 + 安装包**
-
-- [ ] **第 6 步 打安装包**（阶段 1、6）：按 README 的[打安卓安装包](../README.md#打安卓安装包)做，装到安卓手机。免费账号打包要排队，不要留到最后一天。
-  - 过关标准：桌面上的名字是“巡井拍”，图标正确，不连电脑也能打开。
-  - 没过：应用提示“没有配置 API Key”，说明漏了把 Key 存到 Expo 那一步，存好后重新打包。
-- [ ] **第 7 步 再走一遍**（阶段 2 到 5）：在安卓手机上重复第 3 到第 5 步；再试一次系统返回键；把系统字体调到最大，看一遍每个页面。
-  - 过关标准：结果和 iPhone 一致；返回时一页一页退；图标完整，按钮都能点。
-  - 已知问题，不算没过：字体最大时，底部“记录”“统计”两个字会被切掉一点；安卓 11 的导航键看不清。
-- [ ] **第 8 步 计时演示**（阶段 5、6）：不连电脑，在和答辩相同的时段，按[演示顺序](code-guide.md#4-演示)连续走两遍。
-  - 过关标准：两遍都不超过 3 分钟，没有报错。
-- [ ] **第 9 步 收尾**（阶段 6）：换上真机截图，更新 README 的“当前状态”和“测试情况”。
-  - 过关标准：README 里写的和实际验收结果一致。
-
-时间不够时，至少做第 6 步，再在安卓手机上做第 3 步。答辩演示用的就是这台手机，而“无法真机运行”是一票否决项。
-
-## 4. 答辩安排
+## 答辩安排
 
 答辩时间是 2026 年 12 月 29 日（周二）。提前 48 小时冻结，也就是从 12 月 27 日（周日）起：不改功能、不升级依赖、不更新 Expo Go。
 
 | 用途 | 设备 | 说明 |
 |---|---|---|
 | 日常开发 | iPhone + Expo Go | 改完代码马上能看到效果 |
-| 答辩演示 | 安卓手机 + APK | 不依赖电脑、Wi-Fi 和 Expo Go 的版本 |
+| 答辩演示 | 安卓手机 + 安装包 | 不依赖电脑、Wi-Fi 和 Expo Go 的版本 |
 | 答辩备用 | iPhone + Expo Go | 安卓机出问题时使用 |
 
 ## 参考资料
 
-- Expo SDK 58 发布说明：https://expo.dev/changelog/sdk-58
-- Expo SDK 59 beta 发布说明（Expo Go 的升级时间）：https://expo.dev/changelog/sdk-59-beta
-- Expo Go 在 iPhone 真机上需要登录：https://docs.expo.dev/troubleshooting/expo-go-sign-in-required/
-- Expo Go 连不上开发服务器的排查：https://docs.expo.dev/troubleshooting/development-server-connection/
-- 用 EAS Build 打安卓 APK：https://docs.expo.dev/build-reference/apk/
-- 智谱 GLM-4.6V-Flash 文档（主模型）：https://docs.bigmodel.cn/cn/guide/models/free/glm-4.6v-flash
-- 智谱 GLM-4.1V-Thinking-Flash 文档（备用模型）：https://docs.bigmodel.cn/cn/guide/models/free/glm-4.1v-thinking-flash
-- 智谱的限流说明，1302 和 1305 的区别：https://docs.bigmodel.cn/cn/api/rate-limit
+- [Expo SDK 58 发布说明](https://expo.dev/changelog/sdk-58)
+- [Expo SDK 59 beta 发布说明（Expo Go 的升级时间）](https://expo.dev/changelog/sdk-59-beta)
+- [Expo Go 在 iPhone 真机上需要登录](https://docs.expo.dev/troubleshooting/expo-go-sign-in-required/)
+- [Expo Go 连不上开发服务器的排查](https://docs.expo.dev/troubleshooting/development-server-connection/)
+- [用 EAS Build 打安卓安装包](https://docs.expo.dev/build-reference/apk/)
+- [智谱 GLM-4.6V-Flash 文档（主模型）](https://docs.bigmodel.cn/cn/guide/models/free/glm-4.6v-flash)
+- [智谱 GLM-4.1V-Thinking-Flash 文档（备用模型）](https://docs.bigmodel.cn/cn/guide/models/free/glm-4.1v-thinking-flash)
+- [智谱的限流说明，1302 和 1305 的区别](https://docs.bigmodel.cn/cn/api/rate-limit)
