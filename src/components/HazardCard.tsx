@@ -1,11 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppIcon } from '@/components/AppIcon';
-import { formatRelative } from '@/components/format-time';
 import { LevelTag } from '@/components/LevelTag';
 import { CATEGORY_ICONS } from '@/constants/hazards';
 import { cardStyle, Colors } from '@/constants/theme';
 import type { InspectionRecord } from '@/store/records';
+import { formatRelative } from '@/utils/format-time';
 
 type Props = {
   record: InspectionRecord;
