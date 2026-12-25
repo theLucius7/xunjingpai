@@ -9,7 +9,7 @@ import { LevelTag } from '@/components/LevelTag';
 import { PageBody } from '@/components/PageBody';
 import { PhotoCard } from '@/components/PhotoCard';
 import { StateView } from '@/components/StateView';
-import { Colors } from '@/constants/theme';
+import { cardStyle, Colors } from '@/constants/theme';
 import { deletePhoto, getPhotoUri } from '@/services/image';
 import { useRecords } from '@/store/records';
 
@@ -159,12 +159,9 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   card: {
+    ...cardStyle,
     gap: 6,
     padding: 14,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 14,
-    backgroundColor: Colors.card,
   },
   facts: {
     flexDirection: 'row',

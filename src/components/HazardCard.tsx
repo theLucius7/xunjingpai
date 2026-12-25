@@ -4,7 +4,7 @@ import { AppIcon } from '@/components/AppIcon';
 import { formatRelative } from '@/components/format-time';
 import { LevelTag } from '@/components/LevelTag';
 import { CATEGORY_ICONS } from '@/constants/hazards';
-import { Colors } from '@/constants/theme';
+import { cardStyle, Colors } from '@/constants/theme';
 import type { InspectionRecord } from '@/store/records';
 
 type Props = {
@@ -41,14 +41,11 @@ export function HazardCard({ record, onPress }: Props) {
 
 const styles = StyleSheet.create({
   card: {
+    ...cardStyle,
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 12,
     padding: 12,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 14,
-    backgroundColor: Colors.card,
   },
   pressed: {
     opacity: 0.7,

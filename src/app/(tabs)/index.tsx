@@ -7,7 +7,7 @@ import { AppButton } from '@/components/AppButton';
 import { formatToday, formatWeekday } from '@/components/format-time';
 import { HazardCard } from '@/components/HazardCard';
 import { StateView } from '@/components/StateView';
-import { Colors } from '@/constants/theme';
+import { cardStyle, Colors } from '@/constants/theme';
 import { getStats, useRecords } from '@/store/records';
 
 const FILTERS = ['全部', '待整改', '已整改'] as const;
@@ -94,13 +94,10 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   filters: {
+    ...cardStyle,
     flexDirection: 'row',
     marginTop: 14,
     padding: 4,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 14,
-    backgroundColor: Colors.card,
   },
   filter: {
     flex: 1,
