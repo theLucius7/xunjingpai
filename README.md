@@ -96,7 +96,7 @@ flowchart TD
 | `src/components/` | 只管显示，数据和点击后的动作由页面传进来 |
 | `src/store/` | 唯一一份记录数据：修改、存盘、统计 |
 | `src/services/` | 请求 AI，压缩和存取照片 |
-| `src/constants/` | 隐患类别、风险等级、井号、颜色 |
+| `src/constants/` | 隐患类别、风险等级、井号、颜色和卡片样式 |
 
 用得最多的组件：`LevelTag`（列表、详情、确认框、统计），`PhotoCard` 和 `PageBody`（分析中、分析失败、核对、详情），`StateView`（列表、统计、找不到记录）。
 
@@ -140,11 +140,11 @@ flowchart TD
 | 安卓系统字号调大后，图标缺一边 | 只改系统字号就会出现；图标库的源码里，安卓图标是用字体画的 | 只在安卓上按字号倍数缩小；再试，图标完整，标准字号下没有变化 |
 | 免费识图模型太忙，几乎每次都分析失败 | 错误码 1305 表示模型过载；同一时段请求两个模型，只有原来用的那个繁忙 | 繁忙时马上换备用模型；再试，安卓模拟器里用备用模型的真实回答走完了主流程 |
 
-前两个是 AI 审查代码时发现的，在浏览器里复现和验证；第三个是 AI 在安卓模拟器里检查时发现的；第四个是 AI 用真接口测试时发现的。都不是在手机上遇到的。定位过程和复现步骤见[问题日志](docs/issue-log.md)。
+四个都是 AI 审查代码或测试时发现的，不是在手机上遇到的。每一个的来源、定位过程和复现步骤，见[问题日志](docs/issue-log.md)。
 
 ## 测试情况
 
-都是 Claude 在 2026 年 12 月 23 日和 24 日测的。主流程在安卓 11 模拟器和浏览器里都用真接口走通过；各种失败情况，用的是模拟的 AI 回复。模拟器测完之后，又改过提示词和解析 AI 回答的方式，这两处只在浏览器里测过。
+都是 Claude 在 2026 年 12 月 23 日和 24 日测的。各种失败情况，用的是模拟的 AI 回复。模拟器测完之后，又改过提示词和解析 AI 回答的方式，这两处只在浏览器里测过。12 月 25 日又把重复的卡片样式合成一处，样式的值没有变，没有重新测。
 
 | 在哪里测 | 测了什么 | 结果 |
 |---|---|---|
@@ -248,7 +248,7 @@ npx eas-cli@latest build --platform android --profile preview
 | [评分对照](docs/rubric.md) | 课程要求的原文，答辩前的自检清单 |
 | [代码导读](docs/code-guide.md) | 按什么顺序读代码，自测问题，怎么演示 |
 | [问题日志](docs/issue-log.md) | 真实出现过的问题：现象、定位、方案、验证 |
-| [开发计划](docs/plan.md) | 范围，七个阶段的过关标准和进度，真机验收步骤，答辩安排 |
+| [开发计划](docs/plan.md) | 范围，七个阶段，真机验收步骤，答辩安排 |
 | [协作约定](docs/workflow.md) | 人和各个 AI 工具的分工，Git 约定 |
 
-`LICENSE` 是 Expo 项目模板自带的 MIT 许可证，不包括照片。照片都取自 Google 的 Open Images 数据集，作者和许可证按数据集里的记录标在图下。[电线照片](docs/images/loose-wires.jpg)没有放在上面，拍的是一辆房车里没接好的电线，不是油田，作者是 [Andrew Fresh](https://www.flickr.com/photos/afresh1/4513262282)，[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)。
+`LICENSE` 是 Expo 项目模板自带的 MIT 许可证，不包括照片。照片都取自 Google 的 Open Images 数据集，作者和许可证按数据集里的记录标在图下；开头的油田和截图里的旧抽油机，Flickr 原页面现在已经打不开。[电线照片](docs/images/loose-wires.jpg)没有放在上面，拍的是一辆房车里没接好的电线，不是油田，作者是 [Andrew Fresh](https://www.flickr.com/photos/afresh1/4513262282)，[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)。
