@@ -6,7 +6,7 @@ import { formatToday } from '@/components/format-time';
 import { LevelTag } from '@/components/LevelTag';
 import { StateView } from '@/components/StateView';
 import { LEVEL_COLORS } from '@/constants/hazards';
-import { Colors } from '@/constants/theme';
+import { cardStyle, Colors } from '@/constants/theme';
 import { getStats, useRecords } from '@/store/records';
 
 export default function StatsScreen() {
@@ -123,12 +123,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   number: {
+    ...cardStyle,
     flex: 1,
     padding: 14,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 14,
-    backgroundColor: Colors.card,
   },
   numberDark: {
     borderColor: Colors.text,
@@ -147,12 +144,9 @@ const styles = StyleSheet.create({
     color: Colors.card,
   },
   card: {
+    ...cardStyle,
     gap: 12,
     padding: 14,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 14,
-    backgroundColor: Colors.card,
   },
   cardTitle: {
     fontSize: 15,

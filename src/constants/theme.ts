@@ -9,3 +9,11 @@ export const Colors = {
   textSecondary: '#475467', // 次要文字
   danger: '#B42318', // 删除操作
 };
+
+// 卡片的共同外观，各处再加上自己的内边距和排列方式
+export const cardStyle = {
+  borderWidth: 1,
+  borderColor: Colors.border,
+  borderRadius: 14,
+  backgroundColor: Colors.card,
+};

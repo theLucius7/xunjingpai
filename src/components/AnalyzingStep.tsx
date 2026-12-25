@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { AppButton } from '@/components/AppButton';
 import { PageBody } from '@/components/PageBody';
 import { PhotoCard } from '@/components/PhotoCard';
-import { Colors } from '@/constants/theme';
+import { cardStyle, Colors } from '@/constants/theme';
 import { TIMEOUT_SECONDS } from '@/services/ai';
 
 type Props = {
@@ -49,12 +49,9 @@ function Placeholder({ label, widths }: { label: string; widths: `${number}%`[] 
 
 const styles = StyleSheet.create({
   card: {
+    ...cardStyle,
     gap: 14,
     padding: 16,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 14,
-    backgroundColor: Colors.card,
   },
   header: {
     flexDirection: 'row',

@@ -4,7 +4,7 @@ import { AppButton } from '@/components/AppButton';
 import { AppIcon } from '@/components/AppIcon';
 import { PageBody } from '@/components/PageBody';
 import { PhotoCard } from '@/components/PhotoCard';
-import { Colors } from '@/constants/theme';
+import { cardStyle, Colors } from '@/constants/theme';
 
 type Props = {
   photoUri: string;
@@ -39,12 +39,9 @@ export function FailedStep({ photoUri, wellId, error, onRetry, onFillByHand }: P
 
 const styles = StyleSheet.create({
   card: {
+    ...cardStyle,
     gap: 8,
     padding: 16,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 14,
-    backgroundColor: Colors.card,
   },
   iconCircle: {
     width: 48,
