@@ -31,8 +31,9 @@ export default function ScanScreen() {
   }, []);
 
   async function askAgain() {
+    const canAsk = permission?.canAskAgain; // 申请之前先记下：在弹窗里再拒绝一次，它就会变成 false
     const result = await requestPermission();
-    if (!result.granted && !result.canAskAgain) Linking.openSettings(); // 系统不再弹窗，只能去设置里开
+    if (!result.granted && !canAsk) Linking.openSettings(); // 系统没有再弹窗，只能去设置里开
   }
 
   function handleScan(data: string) {

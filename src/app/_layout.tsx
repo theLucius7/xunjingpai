@@ -1,19 +1,18 @@
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 import { useRecords } from '@/store/records';
 
-// 先留住启动画面，等本地记录读完再收起，免得列表先空一下再出现数据
+// 先留住启动画面，等有数据的页面画出来再收起
 SplashScreen.preventAutoHideAsync();
 
-// 读出手机里存的记录，然后收起启动画面
+// 读出手机里存的记录。只读不写，没读成功就提示
 async function loadRecords() {
   await useRecords.persist.rehydrate();
-  SplashScreen.hideAsync();
 
   if (!useRecords.persist.hasHydrated()) {
     Alert.alert('记录没有读出来', '请关掉应用重新打开。先不要新建记录，否则会覆盖原来的记录。', [
@@ -24,9 +23,17 @@ async function loadRecords() {
 
 // 根布局：三个 Tab 是一个整体，其余五页在它上面打开，所以在这五页看不到底部 Tab
 export default function RootLayout() {
+  const [loaded, setLoaded] = useState(false); // 本地记录读完了没有
+
   useEffect(() => {
-    loadRecords();
+    loadRecords().finally(() => setLoaded(true));
   }, []);
+
+  useEffect(() => {
+    if (loaded) SplashScreen.hide();
+  }, [loaded]);
+
+  if (!loaded) return null; // 没读完先不画页面，否则会先闪一下“0 / 4”，再变成真实的进度
 
   return (
     <>

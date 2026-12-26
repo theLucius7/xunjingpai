@@ -115,7 +115,7 @@ export const useRecords = create<RecordsState>()(
       // persist 会在每次修改后自动存盘
       name: 'records', // 存在手机上的名字
       storage: createJSONStorage(() => AsyncStorage),
-      skipHydration: true, // 不自动读取，由根布局来读，读完才收起启动画面
+      skipHydration: true, // 不自动读取，由根布局来读，读完才画页面
     }
   )
 );
