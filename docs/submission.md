@@ -82,7 +82,7 @@ git archive --format=zip --prefix=xunjingpai/ -o ~/Desktop/学号+姓名-源码.
 
 ### 提前准备
 
-- **安装包**：用[发布页](https://github.com/theLucius7/xunjingpai/releases/tag/v1.2.0)的 1.2.0，和提交的源码是同一个版本。装好后在设置里[填 API Key](setup.md#填-api-key)，先走一遍，确认能连上接口。
+- **安装包**　用与提交源码版本一致的 [1.2.0 安卓演示包](setup.md#安装安卓演示包)。装好后在设置里[填 API Key](setup.md#填-api-key)，先走一遍，确认能连上接口。
 - **二维码和照片**：没有井场，就把[二维码](images/qr-A12-3.png)和照片显示在另一块屏幕上，或者打印出来。照片是网上的，[作者和许可证](../README.md#许可证)写在 README 里，被问到时如实说明：
 
   | 照片 | 主模型的结果 | 备用模型的结果 |
