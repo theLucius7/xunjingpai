@@ -48,6 +48,8 @@ export type QueuedPhoto = {
   createdAt: number;
 };
 
+const STORAGE_NAME = 'records'; // 存在手机上的名字
+
 type RecordsState = {
   records: InspectionRecord[]; // 隐患记录
   checks: Check[]; // 逐项检查
@@ -113,12 +115,30 @@ export const useRecords = create<RecordsState>()(
     }),
     {
       // persist 会在每次修改后自动存盘
-      name: 'records', // 存在手机上的名字
+      name: STORAGE_NAME,
       storage: createJSONStorage(() => AsyncStorage),
       skipHydration: true, // 不自动读取，由根布局来读，读完才画页面
     }
   )
 );
+
+// 启动时读出手机里存的记录，返回读得怎么样。
+// 内容坏了读不出来时，把原文换个名字留着，这样之后新建的记录不会盖掉它
+export async function loadRecords(): Promise<'ok' | 'backedUp' | 'failed'> {
+  await useRecords.persist.rehydrate();
+  if (useRecords.persist.hasHydrated()) return 'ok';
+
+  try {
+    const broken = await AsyncStorage.getItem(STORAGE_NAME);
+    if (broken === null) return 'failed';
+    // 先存好备份再删原来的，中途退出最多是两份都在，不会都没有
+    await AsyncStorage.setItem(`${STORAGE_NAME}-backup-${Date.now()}`, broken);
+    await AsyncStorage.removeItem(STORAGE_NAME);
+    return 'backedUp';
+  } catch {
+    return 'failed'; // 连原文都拿不到，什么都不动
+  }
+}
 
 // 统计数字由记录现算，不单独保存，这样不会出现两边对不上
 export function getStats(records: InspectionRecord[]) {
