@@ -6,7 +6,7 @@
 
 1. `src/constants/wells.ts`、`check-items.ts`、`hazards.ts`：巡检点、七项检查、隐患类别和风险等级，都是固定的列表。类型由列表推出来，写错一个字类型检查就会报错。旁边的 `theme.ts` 是共用的颜色和卡片样式
 2. `src/store/records.ts`：唯一数据源。三张表各有哪些字段，六个修改动作，怎么存进手机，四个现算的函数
-3. `src/app/_layout.tsx`、`src/app/(tabs)/_layout.tsx`：路由有两层，外层是 Stack，里层是三个 Tab。启动时先读出本地记录，再收起启动画面
+3. `src/app/_layout.tsx`、`src/app/(tabs)/_layout.tsx`：路由有两层，外层是 Stack，里层是三个 Tab。启动时先读出本地记录，读完才画页面、收起启动画面
 4. `src/app/(tabs)/index.tsx`、`src/utils/use-today.ts`：今日巡检，今天查了几处怎么算出来
 5. `src/app/scan.tsx`：扫码，相机权限的三种情况
 6. `src/app/check/[code].tsx`，以及 `src/components/CheckForm.tsx`、`CheckResult.tsx`：逐项检查的表单和结果
@@ -88,11 +88,11 @@
 
 6. **为什么有一个“拒绝过就不再自动弹”的判断？**
 
-   系统的权限状态有三种：没问过、允许、拒绝。没问过才自动申请，拒绝过的由人自己点按钮。系统不肯再弹窗时（`canAskAgain` 为 false），按钮改成打开系统设置，回到应用后重新查一次权限。
+   系统的权限状态有三种：没问过、允许、拒绝。没问过才自动申请，拒绝过的由人自己点按钮。申请之前先看 `canAskAgain`：系统已经不肯再弹窗，按钮就打开系统设置，回到应用后重新查一次权限。为什么要在申请之前看，见[问题日志](issue-log.md)第 6 条。
 
 7. **关掉应用再打开，数据为什么还在？**
 
-   `persist` 在每次修改后把三张表转成 JSON 存进 AsyncStorage。启动时根布局调用 `rehydrate` 读回来，读完才收起启动画面，所以不会先闪一下空列表。如果读取失败，会提示重开应用，启动过程不会改动原来的数据。
+   `persist` 在每次修改后把三张表转成 JSON 存进 AsyncStorage。启动时根布局调用 `rehydrate` 读回来，没读完先不画页面，画出来之后才收起启动画面，所以不会先闪一下“0 / 4”。经过见[问题日志](issue-log.md)第 5 条。如果读取失败，会提示重开应用，启动过程不会改动原来的数据。
 
 8. **照片为什么要压缩，又为什么要复制？**
 
