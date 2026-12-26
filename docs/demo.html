@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>巡井拍 · 演示素材</title>
+<link rel="icon" href="../assets/images/icon.png">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#101828;--minor:#526378;--rule:#dee4ec}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;color:var(--ink);margin:0;background:#f2f4f7;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
+a{color:inherit;text-underline-offset:3px}
+header,footer,nav,.identity,.controls{display:flex;align-items:center;gap:12px}
+header{background:#fff;border-bottom:1px solid var(--rule);padding:12px 2vw;justify-content:space-between}
+.identity{font-size:21px;font-weight:650;gap:10px;white-space:nowrap}
+.identity img{height:34px;width:34px;border-radius:9px}
+.identity span,footer{font-size:13px;color:var(--minor);font-weight:450}
+button,select{font:inherit;color:inherit;border:0;cursor:pointer;background:none;border-radius:8px;min-height:36px;white-space:nowrap}
+select{border:1px solid var(--rule);background:#fff;font-size:14px;padding:0 10px}
+button:hover{background:#edf1f5}
+button:focus-visible,select:focus-visible{outline:3px solid #197795}
+nav{min-width:0;max-width:100%;gap:3px;overflow:auto;scrollbar-width:none}
+nav button{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;font-size:14px}
+nav button span{font:12px ui-monospace,Menlo,monospace;opacity:.7}
+nav button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:600}
+.controls{gap:4px}
+.controls button{font-size:20px;min-width:34px;display:grid;place-items:center}
+.controls svg{width:18px;height:18px}
+main{min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;position:relative}
+section{width:100%;height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;overflow:auto}
+[hidden]{display:none!important}
+section[data-kind="photo"]{background:#10151f}
+section[data-kind="diagram"]{background:white}
+section[data-kind="code"]{background:#101828}
+.visual,.qr,.qr img{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0;display:block}
+.qr{max-width:min(90vw,640px);height:min(92%,730px);border:1px solid var(--rule);border-radius:18px;background:#fff;overflow:hidden;display:grid;place-items:center;padding:1vh}
+.qr img{image-rendering:pixelated}
+footer{min-height:53px;justify-content:space-between;padding:8px 2.2vw;border-top:1px solid var(--rule);background:#fff}
+footer .left{display:flex;align-items:center;gap:14px;min-width:0}
+.shortcuts{white-space:nowrap}
+.source{width:min(98%,1380px);align-self:safe center;color:#e5eefb;tab-size:2;font:clamp(12px,min(1.38vw,2.35vh),23px)/1.4 "SFMono-Regular",Menlo,monospace;margin-block:8px}
+.line{display:flex;align-items:baseline;padding:0 .6vw}
+.line small{color:#8192aa;user-select:none;flex:0 0 3.9em;text-align:right;padding-right:1.5em;font-size:.82em}
+.line code{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.line i{font-style:normal;color:#adc0da;font-size:.89em}.line b{color:#a7dbfc;font-weight:500}
+.hl{background:#14383e;box-shadow:inset 3px 0 #64d4b4}
+article{width:min(92%,1020px);padding:clamp(18px,4vw,60px);background:#fff;border:1px solid var(--rule);border-radius:15px;align-self:safe center;margin-block:16px;font-size:clamp(15px,min(1.7vw,2.45vh),23px);line-height:1.65}
+article h1{font-size:1.85em;margin:.2em 0;letter-spacing:-.04em}article p{margin:.7em 0;color:#334155}
+article .meta,.eyebrow{font-size:.78em;color:var(--minor)}.eyebrow{font-weight:650;letter-spacing:.08em;color:#087664}
+.pair{display:grid;grid-template-columns:14em 1fr 5em;align-items:center;gap:1em;margin-top:1em;font-variant-numeric:tabular-nums}
+.pair>div{height:13px;background:#eef1f6;border-radius:3px;overflow:hidden}
+.pair span{display:block;height:100%;background:#112239}.pair+.pair span{background:#098475}.pair strong{text-align:right}
+hr{border:none;border-top:1px solid var(--rule);margin:1.2em 0}
+body.focus{grid-template-rows:0 1fr 0}
+body.focus header,body.focus footer{visibility:hidden;overflow:hidden;padding:0;min-height:0;border:0}
+body.focus .qr{max-width:100%;height:100%;border:0;border-radius:0;padding:0}
+@media(max-width:1100px){header{flex-wrap:wrap;gap:7px}nav{order:3;flex:1 1 100%}nav button{flex:1;justify-content:center;padding:7px 8px}.shortcuts{display:none}}
+@media(max-width:680px){header{padding:8px 12px}footer{font-size:12px;line-height:1.4;min-height:52px;padding:6px 12px}.identity{font-size:18px}.identity img{width:28px;height:28px}article{font-size:14px}.pair{font-size:.88em;grid-template-columns:1fr 5em;gap:4px}.pair>div{grid-column:1/-1;grid-row:2;height:8px}.line small{flex-basis:2.7em;padding-right:.8em}}
+</style>
+<header>
+ <div class="identity"><img src="../assets/images/icon.png" alt="">巡井拍<span>1.2.0</span></div>
+ <nav aria-label="演示素材"><button><span>1</span>扫码巡检</button><button><span>2</span>电气线路</button><button><span>3</span>旧抽油机</button><button><span>4</span>页面路由</button><button><span>5</span>状态与数据流</button><button><span>6</span>保存隐患</button><button><span>7</span>模型切换</button><button><span>8</span>问题记录</button></nav>
+ <div class="controls">
+  <button title="上一项（←）" aria-label="上一项" id="prev">←</button>
+  <button title="下一项（→）" aria-label="下一项" id="next">→</button>
+  <button id="full" title="放大素材（F），Esc 返回" aria-label="放大素材"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+ </div>
+</header>
+<main><section hidden data-kind="qr" aria-label="扫码巡检"><div class="qr"><img id="qr" alt="巡检点二维码"></div></section><section hidden data-kind="photo" aria-label="电气线路"><img class="visual" alt="松散的电线" src="images/loose-wires.jpg"></section><section hidden data-kind="photo" aria-label="旧抽油机"><img class="visual" alt="旧抽油机" src="images/old-pumpjack.jpg"></section><section hidden data-kind="diagram" aria-label="页面路由"><img class="visual" alt="页面路由图" src="images/routes.png"></section><section hidden data-kind="diagram" aria-label="状态与数据流"><img class="visual" alt="状态与数据流图" src="images/dataflow.png"></section><section hidden data-kind="code" aria-label="保存隐患"><div class="source"><span class="line"><small>76</small><code>addRecord: (input, queuedId) =&gt;</code></span><span class="line"><small>77</small><code>  set((state) =&gt; {</code></span><span class="line"><small>78</small><code>    <b>const</b> now = Date.now();</code></span><span class="line"><small>79</small><code>    <b>const</b> record: InspectionRecord = {</code></span><span class="line"><small>80</small><code>      ...input,</code></span><span class="line"><small>81</small><code>      id: String(now),</code></span><span class="line"><small>82</small><code>      status: &#x27;待整改&#x27;,</code></span><span class="line"><small>83</small><code>      createdAt: now,</code></span><span class="line"><small>84</small><code>      fixedAt: <b>null</b>,</code></span><span class="line"><small>85</small><code>    };</code></span><span class="line hl"><small>86</small><code>    <b>return</b> {</code></span><span class="line hl"><small>87</small><code>      records: [record, ...state.records],</code></span><span class="line hl"><small>88</small><code>      queue: state.queue.filter((item) =&gt; item.id !== queuedId),</code></span><span class="line hl"><small>89</small><code>    };</code></span><span class="line"><small>90</small><code>  }),</code></span></div></section><section hidden data-kind="code" aria-label="模型切换"><div class="source"><span class="line"><small>24</small><code><b>export</b> <b>async</b> <b>function</b> analyzePhoto(base64: string, cancelSignal: AbortSignal): Promise&lt;AiResult&gt; {</code></span><span class="line"><small>25</small><code>  <b>const</b> apiKey = <b>await</b> getApiKey();</code></span><span class="line"><small>26</small><code>  <b>if</b> (!apiKey) <b>throw</b> <b>new</b> ApiKeyError(&#x27;还没有填写 API Key&#x27;);</code></span><span class="line"><small>27</small><code></code></span><span class="line hl"><small>28</small><code>  <b>const</b> timeoutSignal = AbortSignal.timeout(TIMEOUT_SECONDS * 1000); <i>// 从现在开始计时，换模型和重试都算在内</i></code></span><span class="line"><small>29</small><code>  <i>// 几次请求只有模型不同，其余都一样</i></code></span><span class="line"><small>30</small><code>  <b>const</b> ask = (model: string) =&gt;</code></span><span class="line"><small>31</small><code>    send(apiKey, buildRequestBody(base64, model), cancelSignal, timeoutSignal);</code></span><span class="line"><small>32</small><code></code></span><span class="line"><small>33</small><code>  <b>let</b> reply = <b>await</b> ask(MAIN_MODEL);</code></span><span class="line"><small>34</small><code></code></span><span class="line"><small>35</small><code>  <i>// 免费模型人多时常返回 429（访问量过大）。先马上换备用模型，它也繁忙就等一会儿再试</i></code></span><span class="line hl"><small>36</small><code>  <b>for</b> (<b>let</b> retry = 1; retry &lt;= MAX_RETRIES &amp;&amp; reply.status === 429; retry++) {</code></span><span class="line hl"><small>37</small><code>    <b>if</b> (retry &gt; 1) <b>await</b> <b>new</b> Promise((resolve) =&gt; setTimeout(resolve, RETRY_DELAY_MS));</code></span><span class="line hl"><small>38</small><code>    reply = <b>await</b> ask(BACKUP_MODEL);</code></span><span class="line hl"><small>39</small><code>  }</code></span><span class="line"><small>40</small><code></code></span><span class="line"><small>41</small><code>  <b>const</b> data = parseJson(reply.text);</code></span><span class="line"><small>42</small><code>  <b>const</b> reason = `${data?.error?.message ?? &#x27;接口返回错误&#x27;}（${reply.status}）`;</code></span><span class="line"><small>43</small><code>  <b>if</b> (reply.status === 401) <b>throw</b> <b>new</b> ApiKeyError(`API Key 不能用：${reason}`);</code></span><span class="line"><small>44</small><code>  <b>if</b> (reply.status !== 200) <b>throw</b> <b>new</b> Error(reason);</code></span><span class="line"><small>45</small><code>  <b>return</b> checkAnswer(data?.choices?.[0]?.message?.content ?? &#x27;&#x27;);</code></span><span class="line"><small>46</small><code>}</code></span></div></section><section hidden data-kind="data" aria-label="问题记录"><article>
+  <div class="eyebrow">问题日志 04　/　HTTP 429 · 1305</div>
+  <h1>主模型繁忙时，切换到备用模型</h1>
+  <p>同一组照片、同一个 API Key，交替请求两个模型。只在同一个模型上重试，仍然容易遇到限流。</p>
+  <div class="pair"><b>GLM-4.6V-Flash</b><div><span style="width:36.84%"></span></div><strong>14 / 38</strong></div>
+  <div class="pair"><b>GLM-4.1V-Thinking-Flash</b><div><span style="width:100%"></span></div><strong>38 / 38</strong></div>
+  <p class="meta">成功次数 / 总请求数　·　项目测试记录　·　2026 年 12 月 23 日至 24 日</p>
+  <hr>
+  <p><b>处理方式</b>　收到 429 就换备用模型。若仍返回 429，等两秒再试一次。总时限为 30 秒。</p>
+  <p><b>验证结果</b>　安卓 11 模拟器请求真实接口时，主模型返回 429，切换后 6.2 秒拿到结果。</p>
+</article></section></main>
+<footer>
+ <div class="left"><select aria-label="巡检点" id="site"><option>A12-3 井</option><option>A12-7 井</option><option>B07-2 井</option><option>2 号计量间</option><option>1 号转油站</option></select><div id="note" aria-live="polite"></div></div>
+ <div class="shortcuts">1–8 切换　← → 翻页　F 放大　Esc 返回</div>
+</footer>
+<script>
+const sites=[{"name": "A12-3 井", "image": "images/qr-A12-3.png"}, {"name": "A12-7 井", "image": "images/qr-A12-7.png"}, {"name": "B07-2 井", "image": "images/qr-B07-2.png"}, {"name": "2 号计量间", "image": "images/qr-JL-2.png"}, {"name": "1 号转油站", "image": "images/qr-ZY-1.png"}], notes=["在手机上点「扫码巡检」，对准这张二维码", "示例照片　<a href=\"https://www.flickr.com/photos/afresh1/4513262282\" rel=\"noreferrer\" target=\"_blank\">Andrew Fresh</a>　<a href=\"https://creativecommons.org/licenses/by/2.0/\" rel=\"noreferrer\" target=\"_blank\">CC BY 2.0</a>　房车电线", "示例照片　<a href=\"https://www.flickr.com/photos/rcbodden/5142987254\" rel=\"noreferrer\" target=\"_blank\">Ray Bodden</a>　<a href=\"https://creativecommons.org/licenses/by/2.0/\" rel=\"noreferrer\" target=\"_blank\">CC BY 2.0</a>　标牌已打码", "三个底部标签页，六个独立页面", "隐患记录、检查记录和待分析照片", "src/store/records.ts　76–90　·　写入记录，同时移出待分析队列", "src/services/ai.ts　24–46　·　总时限与 429 重试", "docs/issue-log.md　·　数据来自此前的接口测试与模拟器记录"];
+const buttons=[...document.querySelectorAll("nav button")],panels=[...document.querySelectorAll("section")];
+const picker=document.querySelector("#site"),qr=document.querySelector("#qr");
+let current=0;
+function show(n){
+ current=(n+panels.length)%panels.length;
+ panels.forEach((panel,i)=>{panel.hidden=i!==current;buttons[i].setAttribute("aria-pressed",String(i===current))});
+ picker.hidden=current!==0; document.querySelector("#note").innerHTML=notes[current];
+ buttons[current].scrollIntoView({block:"nearest",inline:"nearest"});
+ panels[current].scrollTop=0;
+}
+function setSite(){const s=sites[picker.selectedIndex];qr.src=s.image;qr.alt=s.name+" · 二维码"}
+function focusMode(){document.body.classList.toggle("focus")}
+picker.onchange=()=>{setSite();picker.blur()};
+buttons.forEach((button,i)=>button.onclick=()=>show(i));
+document.querySelector('#prev').onclick=()=>show(current-1);
+document.querySelector('#next').onclick=()=>show(current+1);
+document.querySelector('#full').onclick=focusMode;
+document.querySelector('main').onclick=e=>{if(document.body.classList.contains('focus')||e.target.tagName==='IMG')focusMode()};
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target===picker) return;
+ if(/^[1-8]$/.test(e.key))show(Number(e.key)-1);
+ else if(e.key==='ArrowRight')show(current+1);
+ else if(e.key==='ArrowLeft')show(current-1);
+ else if(e.key==='Escape')document.body.classList.remove('focus');
+ else if(e.key.toLowerCase()==='f')focusMode();
+ else return;
+ e.preventDefault()
+});
+setSite();show(0);
+</script></html>

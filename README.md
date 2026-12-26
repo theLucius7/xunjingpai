@@ -10,7 +10,9 @@
 
 > **[下载安卓安装包 1.2.0](https://github.com/theLucius7/xunjingpai/releases/download/v1.2.0/xunjingpai-1.2.0.apk)**（85.2 MiB） · [发布说明与 SHA-256 校验文件](https://github.com/theLucius7/xunjingpai/releases/tag/v1.2.0) · [安装方法](docs/setup.md#安装安卓演示包)
 >
-> 此包使用调试签名，供课程演示。作者确认 REDMI Turbo 4 Pro（Android 16）的 21 项功能验收和 7 项对比均通过。详见[安卓真机记录](docs/testing.md#安卓真机记录)。
+> 此包使用调试签名，供课程演示。作者确认 REDMI Turbo 4 Pro（Android 16）的 21 项功能验收和 7 项对比均通过，详见[安卓真机记录](docs/testing.md#安卓真机记录)。没有在 iPhone 上测试，iOS 只做过打包检查。
+>
+> 结课报告：[PDF，可以直接在网页上看](docs/report.pdf) · [Word](docs/report.docx)。这是公开版，个人信息已打码。
 
 [背景](#背景) · [功能](#功能) · [演示](#演示) · [快速开始](#快速开始) · [项目结构](#项目结构) · [技术架构](#技术架构) · [工程挑战](#工程挑战) · [已知局限](#已知局限) · [文档](#文档) · [AI 参与说明](#ai-参与说明) · [许可证](#许可证)
 
@@ -66,7 +68,7 @@
 
 ## 演示
 
-截图按三条流程排列，覆盖九个页面和加载、空态、错误、确认四种状态。
+前 16 张来自安卓模拟器，按三条流程排列，覆盖九个页面和加载、空态、错误、确认四种状态。最后 5 张来自安卓真机。
 
 **流程一：巡检上报**
 
@@ -117,13 +119,28 @@
 </tr>
 </table>
 
-<sub>截图来自安卓 11 模拟器，AI 的结果由真接口返回。照片取自公开数据集，不是真实隐患；扫码页里的房间是模拟器自带的虚拟场景。更多说明见[测试与验收](docs/testing.md#截图说明)。</sub>
+**安卓真机**
+
+<table>
+<tr>
+<td width="33%" align="center"><img src="docs/screenshots/phone-01-tasks.jpg" width="200" alt="真机上的今日巡检"><br>17 今日巡检，五处都没查</td>
+<td width="33%" align="center"><img src="docs/screenshots/phone-02-check.jpg" width="200" alt="真机上的逐项检查"><br>18 A12-3 井的检查表</td>
+<td width="33%" align="center"><img src="docs/screenshots/phone-03-empty.jpg" width="200" alt="真机上空的隐患列表"><br>19 还没有隐患记录</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/phone-04-stats.jpg" width="200" alt="真机上空的统计页"><br>20 还没有可以统计的数据</td>
+<td align="center"><img src="docs/screenshots/phone-05-review.jpg" width="200" alt="真机上核对识图结果"><br>21 从相册选图，识图结果等人核对</td>
+<td>REDMI Turbo 4 Pro，Android 16，运行发布的 1.2.0。<br><br>顶部状态栏已打码，其余画面没有改过。</td>
+</tr>
+</table>
+
+<sub>前 16 张来自安卓 11 模拟器，后 5 张来自真机，AI 的结果都由真接口返回。照片取自公开数据集，不是真实隐患；扫码页里的房间是模拟器自带的虚拟场景。更多说明见[测试与验收](docs/testing.md#截图说明)。</sub>
 
 ## 快速开始
 
 **安卓手机演示**　在手机上[下载 APK](https://github.com/theLucius7/xunjingpai/releases/download/v1.2.0/xunjingpai-1.2.0.apk)，打开下载的文件，核对应用名为“巡井拍”后安装。安装完成后直接从第 3 步开始。也可以[用 USB 安装](docs/setup.md#安装安卓演示包)或[自行构建](docs/setup.md#打安卓安装包)。
 
-**从源码运行**，iPhone 只能用这种办法。需要 Node.js（22 版要 22.13 以上，24 版要 24.3 以上），手机上安装 Expo Go。
+**从源码运行**　iPhone 只能用这种办法，但没有在 iPhone 上测试过。需要 Node.js（22 版要 22.13 以上，24 版要 24.3 以上），手机上安装 Expo Go。
 
 1. 下载代码，安装依赖：
 
@@ -251,17 +268,19 @@ tools/              在电脑上单独测试识图接口的脚本
 - **手动填的隐患对不上检查项**：重新检查时，只认从逐项检查里报上来的隐患。在“隐患”页直接拍照上报的，不算到检查项里。
 - **底部 Tab 的文字不跟着系统字号放大**：Tab 栏的高度是固定的，跟着放大会被切掉。页面里的文字都会跟着变大。
 - **巡检点和检查项是示例**：五处巡检点都是虚构的，不对应任何真实油井；七项检查按常见的安全要求写成，不是哪个油田的正式规程。
+- **没有在 iPhone 上测试**：真机只测了一台安卓手机。iOS 只做过打包检查，确认代码能打成包，在 iPhone 上用起来怎么样没有验证。
 
 ## 文档
 
 | 文档 | 内容 |
 |---|---|
-| [项目文档（Word）](docs/report.docx) | 共七部分。表 5 对照课程技术与 Expo 实现，表 26 按课程 12 章列出项目实例和验证依据 |
+| 项目文档：[PDF](docs/report.pdf)、[Word](docs/report.docx) | 结课报告的公开版，共七部分，个人信息已打码。表 5 对照课程技术与 Expo 实现，表 26 按课程 12 章列出项目实例和验证依据 |
 | [运行和打包](docs/setup.md) | 用手机打开、填 API Key、测试识图接口、打安卓安装包、加巡检点 |
 | [测试与验收](docs/testing.md) | 已经测过什么，真机验收步骤 |
 | [问题日志](docs/issue-log.md) | 真实出现过的问题：现象、定位、方案、验证 |
 | [代码导读](docs/code-guide.md) | 按什么顺序读代码，三条流程经过哪些代码，自测问题 |
 | [提交和录视频](docs/submission.md) | 要交的三个附件，视频分镜，提交前的检查 |
+| [演示素材](docs/demo.html) | 录视频时放在电脑屏幕上的一页：二维码、示例照片、架构图、关键代码和问题记录。下载仓库后用浏览器打开 |
 | [评分对照](docs/rubric.md) | 课程要求的原文，本项目怎么对应，自检清单 |
 | [开发计划](docs/plan.md) | 范围，界面约定，阶段，时间安排 |
 | [协作约定](CONTRIBUTING.md) | 人和各个 AI 工具的分工，Git 约定 |
@@ -276,7 +295,8 @@ tools/              在电脑上单独测试识图接口的脚本
 | `src/`、`tools/` 和配置文件里的全部代码，图标和插图，文档初稿 | Claude 生成，提交信息里带 `Co-Authored-By` |
 | 浏览器和安卓模拟器里的测试 | Claude 做，结果见[测试情况](docs/testing.md#测试情况) |
 | 安卓真机上的检查 | 作者手动安装并确认验收结果。Codex 通过 USB 核对版本、页面切换、检查表、返回键与相册识图 |
-| 项目文档修订 | Codex 参照超星章节目录推算课次，根据代码、测试记录和作者确认的结果补充报告，并起草第 7.2 节个人收获 |
+| 项目文档修订和演示素材 | Codex 参照超星章节目录推算课次，根据代码、测试记录和作者确认的结果补充报告，起草第 7.2 节个人收获，制作[演示素材](docs/demo.html) |
+| 最后的整理 | 作者决定不在 iPhone 上测试。Claude 把这一点写进文档，调整报告版面，给公开版打码 |
 | 作者自己改的代码 | 没有。作者定方向、提要求，代码都由 Claude 写 |
 
 用过的工具、每个阶段的提示词要点和验证记录，见[项目文档](docs/report.docx)第六部分。应用运行时用的是智谱的两个识图模型。
