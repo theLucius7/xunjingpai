@@ -40,7 +40,7 @@ export function CheckResult(props: Props) {
         </View>
       </View>
 
-      {followUps.map(({ item, record, queued }) => (
+      {followUps.map(({ item, record, reportedBefore, queued }) => (
         <View key={item} style={styles.card}>
           <View style={styles.row}>
             <AppIcon name={CATEGORY_ICONS[item]} color={Colors.textSecondary} />
@@ -48,6 +48,7 @@ export function CheckResult(props: Props) {
               {CHECK_ITEMS.find(({ category }) => category === item)?.title}
             </Text>
             <Text style={styles.meta}>
+              {reportedBefore && '之前报过，'}
               {record ? record.status : queued ? '照片待分析' : '还没有上报'}
             </Text>
           </View>

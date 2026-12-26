@@ -1,6 +1,6 @@
 # 运行和打包
 
-安装依赖、配置 API Key 和启动，见 [README 的快速开始](../README.md#快速开始)。这里是其余的步骤和常见问题。给课程交的源码包怎么打，见[提交和录视频](submission.md#打源码包)。
+安装依赖和启动，见 [README 的快速开始](../README.md#快速开始)。这里是其余的步骤和常见问题。给课程交的源码包怎么打，见[提交和录视频](submission.md#打源码包)。
 
 ## 用手机打开
 
@@ -9,9 +9,26 @@
 - **手机连不上电脑**（例如校园网不允许设备互访）：改用 `npx expo start --tunnel`，同样需要先登录。
 - **`npm ci` 提示有漏洞**：来自 Expo 的打包工具，可以忽略。不要运行 `npm audit fix --force`，它会把 Expo 降到 SDK 52，项目就启动不了。
 
+## 填 API Key
+
+识图接口要用自己的 Key，在应用的“设置”里填，每台手机填一次。应用和安装包里都不带 Key。
+
+1. 点首页右上角的齿轮，再点“打开智谱网站”，登录后新建一个 Key，复制下来。
+2. 回到应用，粘贴，点“保存”。显示“已经填好了”就行，之后 Key 不会再显示出来。
+
+- **在电脑上复制的 Key**：iPhone 和 Mac 登录同一个 Apple 账号时，在 Mac 上复制，可以直接在 iPhone 上粘贴。安卓手机就在手机上打开智谱网站复制，不要用聊天软件传。
+- **弹出“安全键盘”**：有的安卓手机会这样，上面没有粘贴按钮。长按输入框，再点“粘贴”就行。
+- **保存是灰色的**：复制时多带了中文、空格或看不见的字符，输入框下面会写明，重新复制一次。
+- **换 Key**：粘贴新的再保存。分析失败时提示“API Key 不能用”，多半是没有复制完整，或者 Key 已经在智谱后台删掉了。
+- **不用了**：在设置里点“清除已保存的 Key”。课程结束后，到智谱后台把它也删掉。
+
 ## 测试识图接口
 
-在电脑上单独请求一次接口，确认 API Key 可用：
+在电脑上单独请求一次接口，确认 Key 可用。这个脚本读不到手机里的 Key，要在项目根目录新建 `.env.local`，写上下面这一行。这个文件不会进入仓库，应用也不用它。
+
+```
+ZHIPU_API_KEY=你的Key
+```
 
 ```bash
 node --env-file=.env.local tools/test-ai.mjs docs/images/old-pumpjack.jpg
@@ -27,7 +44,9 @@ sips -s format jpeg -Z 1280 原图.HEIC --out 照片.jpg
 
 ## 打安卓安装包
 
-安装包（APK）在 Expo 的服务器上打，电脑上不用装 Android Studio。第一次打包前先做三步：
+现成的安装包（APK）在[发布页](https://github.com/theLucius7/xunjingpai/releases/tag/v1.2.0)，下载就能装。它由 Claude 编译，用的是调试签名，只适合课程演示。
+
+改了代码想自己打一个，就在 Expo 的服务器上打，电脑上不用装 Android Studio。第一次打包前先做两步：
 
 1. 登录 Expo 账号：
 
@@ -35,16 +54,10 @@ sips -s format jpeg -Z 1280 原图.HEIC --out 照片.jpg
    npx eas-cli@latest login
    ```
 
-2. 创建项目。这条命令会把项目编号写进 `app.json`，不提交也能打包，验收完再一起提交：
+2. 创建项目。这条命令会把项目编号写进 `app.json`：
 
    ```bash
    npx eas-cli@latest init
-   ```
-
-3. 把 Key 存一份到 Expo，因为服务器读不到电脑上的 `.env.local`。运行后按提示粘贴 Key。漏掉这一步也能打包成功，但应用里会提示“没有配置 API Key”：
-
-   ```bash
-   npx eas-cli@latest env:set preview --name EXPO_PUBLIC_ZHIPU_API_KEY --type string --visibility sensitive
    ```
 
 以后每次打包只要这一条，打完用安卓手机打开终端里的下载链接就能安装。第一次会问要不要生成签名密钥（Keystore），选是，由 Expo 保管：
@@ -53,25 +66,25 @@ sips -s format jpeg -Z 1280 原图.HEIC --out 照片.jpg
 npx eas-cli@latest build --platform android --profile preview
 ```
 
-- **装不上**：先看手机是不是拦截了未知来源的应用，允许这一次。还不行，就卸载手机上旧的巡井拍再装：不同地方打的安装包签名不同，不能互相覆盖。卸载会删掉手机里的记录。
+- **装好之后**：安装包里没有 Key，先在设置里[填一次](#填-api-key)。
+- **装不上**：先看手机是不是拦截了未知来源的应用，允许这一次。还不行，就卸载手机上旧的巡井拍再装：不同地方打的安装包签名不同，不能互相覆盖。卸载会删掉手机里的记录和 Key。
 - **打开就闪退**：手机打开“USB 调试”，用数据线连上电脑，运行 `adb logcat -d -b crash` 取报错原文。没有 `adb`，先运行 `brew install --cask android-platform-tools`。
 - **版本号**在 `app.json`：`version` 给人看；`android.versionCode` 是安卓判断新旧用的整数，每次发新安装包加 1。
-- **不要公开分发**：拿到安装包的人能从里面取出 Key。课程结束后，到智谱后台删掉这个 Key。
 
 ## 加一个巡检点
 
 1. 在 `src/constants/wells.ts` 的 `SITES` 里加一行。`code` 是二维码的内容，也是页面地址，只用字母、数字和短横线；`name` 是显示的名称。不要用真实的井号。
 
    ```ts
-   { code: 'B07-2', name: 'B07-2 井' },
+   { code: 'C03-1', name: 'C03-1 井' },
    ```
 
 2. 生成二维码，内容和 `code` 完全一样：
 
    ```bash
-   npx qrcode -o docs/images/qr-B07-2.png -w 432 "B07-2"
+   npx qrcode -o docs/images/qr-C03-1.png -w 432 "C03-1"
    ```
 
 3. 运行 `npx tsc --noEmit`，打开应用看今日巡检是不是多了一处，再扫一次新的二维码。
 
-今日巡检、手动选井号、统计都从这个列表里取，所以只改这一处。改完提交，写清楚改了什么、怎么验证的。
+今日巡检、手动选井号、统计都从这个列表里取，所以只改这一处。

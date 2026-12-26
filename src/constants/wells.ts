@@ -3,6 +3,7 @@
 export const SITES = [
   { code: 'A12-3', name: 'A12-3 井' },
   { code: 'A12-7', name: 'A12-7 井' },
+  { code: 'B07-2', name: 'B07-2 井' },
   { code: 'JL-2', name: '2 号计量间' },
   { code: 'ZY-1', name: '1 号转油站' },
 ];

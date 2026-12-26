@@ -18,6 +18,7 @@ const ICONS = {
   check: pair('checkmark', 'check'),
   retry: pair('arrow.clockwise', 'refresh'),
   info: pair('info.circle', 'info'),
+  settings: pair('gearshape', 'settings'),
   up: pair('chevron.up', 'keyboard_arrow_up'),
   down: pair('chevron.down', 'keyboard_arrow_down'),
   forward: pair('chevron.right', 'chevron_right'),

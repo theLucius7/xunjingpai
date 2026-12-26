@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/AppButton';
+import { AppIcon } from '@/components/AppIcon';
 import { Bar } from '@/components/Bar';
 import { TaskCard } from '@/components/TaskCard';
 import { cardStyle, Colors } from '@/constants/theme';
@@ -28,10 +29,21 @@ export default function TasksScreen() {
 
   return (
     <View style={[styles.page, { paddingTop: insets.top + 16 }]}>
-      <Text style={styles.date}>
-        {formatToday()} {formatWeekday()} · 要巡 {tasks.length} 处
-      </Text>
-      <Text style={styles.title}>今日巡检</Text>
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.date}>
+            {formatToday()} {formatWeekday()} · 要巡 {tasks.length} 处
+          </Text>
+          <Text style={styles.title}>今日巡检</Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="设置"
+          onPress={() => router.navigate('/settings')}
+          style={({ pressed }) => [styles.settings, pressed && styles.pressed]}>
+          <AppIcon name="settings" color={Colors.text} size={24} />
+        </Pressable>
+      </View>
 
       <ScrollView contentContainerStyle={styles.list}>
         <View style={styles.progress}>
@@ -68,6 +80,22 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 16,
     paddingBottom: 12,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  settings: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.fill,
+  },
+  pressed: {
+    opacity: 0.7,
   },
   date: {
     fontSize: 13,

@@ -1,9 +1,6 @@
 import { CATEGORIES, LEVELS, type Category, type Level } from '@/constants/hazards';
+import { getApiKey } from '@/services/api-key';
 import { API_URL, BACKUP_MODEL, buildRequestBody, MAIN_MODEL } from '@/services/request.mjs';
-
-// EXPO_PUBLIC_ 开头的变量会在打包时写进应用。
-// 在自己电脑上运行时取自 .env.local；用 EAS 打安装包时，取自 Expo 上保存的同名变量
-const API_KEY = process.env.EXPO_PUBLIC_ZHIPU_API_KEY;
 
 export const TIMEOUT_SECONDS = 30; // 手机上的 fetch 默认会一直等下去，必须自己定一个上限
 const MAX_RETRIES = 2; // 接口繁忙时最多再试几次
@@ -20,30 +17,38 @@ export type AiResult =
     }
   | { hasHazard: false; evidence: string };
 
+// API Key 没填，或者不对。单独分成一种，页面才知道要多给一个“去设置”的按钮
+export class ApiKeyError extends Error {}
+
 // 分析一张照片。失败时抛出的 Error 带有中文说明，页面可以直接显示
 export async function analyzePhoto(base64: string, cancelSignal: AbortSignal): Promise<AiResult> {
-  if (!API_KEY) throw new Error('没有配置 API Key');
+  const apiKey = await getApiKey();
+  if (!apiKey) throw new ApiKeyError('还没有填写 API Key');
 
   const timeoutSignal = AbortSignal.timeout(TIMEOUT_SECONDS * 1000); // 从现在开始计时，换模型和重试都算在内
-  let reply = await send(base64, MAIN_MODEL, cancelSignal, timeoutSignal);
+  // 几次请求只有模型不同，其余都一样
+  const ask = (model: string) =>
+    send(apiKey, buildRequestBody(base64, model), cancelSignal, timeoutSignal);
+
+  let reply = await ask(MAIN_MODEL);
 
   // 免费模型人多时常返回 429（访问量过大）。先马上换备用模型，它也繁忙就等一会儿再试
   for (let retry = 1; retry <= MAX_RETRIES && reply.status === 429; retry++) {
     if (retry > 1) await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
-    reply = await send(base64, BACKUP_MODEL, cancelSignal, timeoutSignal);
+    reply = await ask(BACKUP_MODEL);
   }
 
   const data = parseJson(reply.text);
-  if (reply.status !== 200) {
-    throw new Error(`${data?.error?.message ?? '接口返回错误'}（${reply.status}）`);
-  }
+  const reason = `${data?.error?.message ?? '接口返回错误'}（${reply.status}）`;
+  if (reply.status === 401) throw new ApiKeyError(`API Key 不能用：${reason}`);
+  if (reply.status !== 200) throw new Error(reason);
   return checkAnswer(data?.choices?.[0]?.message?.content ?? '');
 }
 
 // 发一次请求，返回状态码和原始文字
 async function send(
-  base64: string,
-  model: string,
+  apiKey: string,
+  body: object,
   cancelSignal: AbortSignal,
   timeoutSignal: AbortSignal,
 ) {
@@ -52,9 +57,9 @@ async function send(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
       },
-      body: JSON.stringify(buildRequestBody(base64, model)),
+      body: JSON.stringify(body),
       signal: AbortSignal.any([cancelSignal, timeoutSignal]), // 取消和超时，任何一个发生都会中断请求
     });
     return { status: response.status, text: await response.text() };
