@@ -31,7 +31,7 @@ export default function RootLayout() {
     if (loaded) SplashScreen.hide();
   }, [loaded]);
 
-  if (!loaded) return null; // 没读完先不画页面，否则会先闪一下“0 / 4”，再变成真实的进度
+  if (!loaded) return null; // 没读完先不画页面，否则会先闪一下“0 / 5”，再变成真实的进度
 
   return (
     <>
