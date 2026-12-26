@@ -167,22 +167,7 @@ tools/              在电脑上单独测试识图接口的脚本
 | 拍照、压缩、存照片 | expo-image-picker、expo-image-manipulator、expo-file-system |
 | AI 识别 | 智谱的两个免费识图模型：先用 GLM-4.6V-Flash，繁忙时换 GLM-4.1V-Thinking-Flash |
 
-```mermaid
-flowchart TD
-  check["逐项检查<br>app/check"] -->|addCheck| store[("唯一的数据源<br>store/records.ts")]
-  photo["拍照或选图，压缩<br>services/image.ts"] --> ai["AI 分析<br>services/ai.ts"]
-  ai -->|成功| review["人工核对、修改<br>app/new.tsx"]
-  ai -->|失败| failed["错误页，说明原因"]
-  failed -->|重试| ai
-  failed -->|手动填写| review
-  failed -->|先存着，enqueue| store
-  review -->|确认保存，addRecord| store
-  store -->|待分析的照片，联网后继续| ai
-  store -->|每次修改自动存| disk[("手机本地<br>AsyncStorage")]
-  disk -->|启动时读回| store
-  store --> pages["今日巡检、检查结果、<br>隐患列表、详情、统计"]
-  pages -->|标记已整改、删除| store
-```
+<p align="center"><img src="docs/images/dataflow.png" width="860" alt="状态与数据流图：逐项检查、隐患详情、上报隐患、待分析四个页面用六个动作修改三张表，四个函数从表里现算，交给今日巡检、检查结果、隐患记录和统计显示。三张表每改一次就存进 AsyncStorage，启动时读回"></p>
 
 每一步具体做了什么，见[代码导读](docs/code-guide.md#三条流程经过哪些代码)。
 
@@ -205,24 +190,7 @@ flowchart TD
 - `/check/编号` 里的编号就是二维码的内容，所以扫码和手动选进的是同一页，只多带一个 `scanned=1`。
 - 没有分包。分包是为小程序的包大小限制准备的，本项目把所有页面打进一个安装包。
 
-```mermaid
-flowchart LR
-  subgraph tabs["底部三个 Tab"]
-    tasks["今日巡检 /"]
-    hazards["隐患记录 /hazards"]
-    stats["统计 /stats"]
-  end
-  tasks -->|扫码巡检| scan["扫码巡检 /scan"]
-  scan -->|认出二维码| check["逐项检查 /check/编号"]
-  tasks -->|点一处巡检点| check
-  check -->|拍照上报| new["上报隐患 /new"]
-  check -->|查看隐患记录| record["隐患详情 /record/编号"]
-  hazards -->|拍照上报| new
-  hazards -->|点一条记录| record
-  hazards -->|有照片待分析| queue["待分析 /queue"]
-  new -->|先存着| queue
-  queue -->|继续分析| new
-```
+<p align="center"><img src="docs/images/routes.png" width="860" alt="页面路由图：今日巡检、隐患记录、统计是底部三个 Tab，扫码巡检、逐项检查、待分析、上报隐患、隐患详情在 Tab 上面打开，连线写明用的是 navigate、replace、back 还是 dismissTo"></p>
 
 ### 状态管理
 
