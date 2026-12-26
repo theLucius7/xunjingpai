@@ -43,6 +43,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     backgroundColor: Colors.text,
   },
   outline: {
@@ -56,6 +58,8 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   title: {
+    flexShrink: 1, // 系统字号调大后一行放不下，就换行，不会超出按钮
+    textAlign: 'center',
     fontSize: 16,
     fontWeight: '700',
   },

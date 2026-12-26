@@ -20,6 +20,7 @@ export default function TabsLayout() {
           borderTopColor: Colors.border,
         },
         tabBarLabelStyle: { fontSize: 12 },
+        tabBarAllowFontScaling: false, // 高度是固定的，文字跟着系统字号变大就会被切掉
         tabBarActiveTintColor: Colors.text,
         tabBarInactiveTintColor: Colors.textSecondary,
       }}>
