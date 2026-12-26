@@ -35,7 +35,7 @@ sips -s format jpeg -Z 1280 原图.HEIC --out 照片.jpg
    npx eas-cli@latest login
    ```
 
-2. 创建项目。这条命令会把项目编号写进 `app.json`，这处改动要提交：
+2. 创建项目。这条命令会把项目编号写进 `app.json`，不提交也能打包，验收完再一起提交：
 
    ```bash
    npx eas-cli@latest init
@@ -47,11 +47,13 @@ sips -s format jpeg -Z 1280 原图.HEIC --out 照片.jpg
    npx eas-cli@latest env:set preview --name EXPO_PUBLIC_ZHIPU_API_KEY --type string --visibility sensitive
    ```
 
-以后每次打包只要这一条，打完用安卓手机打开终端里的下载链接就能安装：
+以后每次打包只要这一条，打完用安卓手机打开终端里的下载链接就能安装。第一次会问要不要生成签名密钥（Keystore），选是，由 Expo 保管：
 
 ```bash
 npx eas-cli@latest build --platform android --profile preview
 ```
 
+- **装不上**：先看手机是不是拦截了未知来源的应用，允许这一次。还不行，就卸载手机上旧的巡井拍再装：不同地方打的安装包签名不同，不能互相覆盖。卸载会删掉手机里的记录。
+- **打开就闪退**：手机打开“USB 调试”，用数据线连上电脑，运行 `adb logcat -d -b crash` 取报错原文。没有 `adb`，先运行 `brew install --cask android-platform-tools`。
 - **版本号**在 `app.json`：`version` 给人看；`android.versionCode` 是安卓判断新旧用的整数，每次发新安装包加 1。
 - **不要公开分发**：拿到安装包的人能从里面取出 Key。答辩结束后，到智谱后台删掉这个 Key。
