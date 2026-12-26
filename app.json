@@ -14,6 +14,7 @@
     "android": {
       "package": "com.thelucius7.xunjingpai",
       "versionCode": 3,
+      "allowBackup": false,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.VIBRATE",
