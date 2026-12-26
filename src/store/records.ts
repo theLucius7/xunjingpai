@@ -172,12 +172,21 @@ export function getTodayTasks(checks: Check[], today: string) {
   });
 }
 
-// 一次检查里，每一项异常后来怎么样了：已经有隐患记录，照片在待分析里，或者两个都没有（还没上报）
+// 一次检查里，每一项异常后来怎么样了：已经有隐患记录，照片在待分析里，或者两个都没有（还没上报）。
+// 同一处的同一项，以前报过、做这次检查时还没整改的，也算报过了，不用再报一遍
 export function getFollowUps(check: Check, records: InspectionRecord[], queue: QueuedPhoto[]) {
   return check.abnormal.map((item) => {
-    const isFromHere = ({ from }: { from?: CheckRef }) =>
-      from?.checkId === check.id && from.item === item;
-    return { item, record: records.find(isFromHere), queued: queue.find(isFromHere) };
+    const isSame = ({ wellId, from }: { wellId: string; from?: CheckRef }) =>
+      wellId === check.wellId && from?.item === item;
+    const record = records.find(
+      (one) => isSame(one) && (one.fixedAt === null || one.fixedAt > check.createdAt)
+    );
+    return {
+      item,
+      record,
+      reportedBefore: record !== undefined && record.from?.checkId !== check.id, // 是以前的检查报的
+      queued: queue.find(isSame),
+    };
   });
 }
 
