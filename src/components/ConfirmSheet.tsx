@@ -13,12 +13,12 @@ type Props = {
   message: string;
   confirmText: string;
   danger?: boolean; // 删除这类不能恢复的操作，确认按钮用红色
-  record: InspectionRecord;
+  record?: InspectionRecord; // 要处理的隐患记录，传了就显示它的类别和等级
   onConfirm: () => void;
   onCancel: () => void;
 };
 
-// 贴着屏幕底部的确认框。标记已整改和删除都用它，避免误触
+// 贴着屏幕底部的确认框。标记已整改、删除记录和删除照片都用它，避免误触
 export function ConfirmSheet(props: Props) {
   const insets = useSafeAreaInsets();
   const { record } = props;
@@ -42,15 +42,17 @@ export function ConfirmSheet(props: Props) {
         <Text style={styles.title}>{props.title}</Text>
         <Text style={styles.message}>{props.message}</Text>
 
-        <View style={styles.record}>
-          <View style={styles.recordText}>
-            <Text style={styles.category}>{record.category}</Text>
-            <Text style={styles.meta}>
-              {record.wellId} · {formatRelative(record.createdAt)}
-            </Text>
+        {record && (
+          <View style={styles.record}>
+            <View style={styles.recordText}>
+              <Text style={styles.category}>{record.category}</Text>
+              <Text style={styles.meta}>
+                {record.wellId} · {formatRelative(record.createdAt)}
+              </Text>
+            </View>
+            <LevelTag level={record.level} />
           </View>
-          <LevelTag level={record.level} />
-        </View>
+        )}
 
         <AppButton title={props.confirmText} danger={props.danger} onPress={props.onConfirm} />
         <AppButton title="取消" outline onPress={props.onCancel} />

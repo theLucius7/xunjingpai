@@ -8,15 +8,19 @@ function pair(ios: SFSymbol, android: AndroidSymbol) {
 }
 
 const ICONS = {
+  task: pair('checklist', 'checklist'),
   list: pair('list.bullet', 'format_list_bulleted'),
   chart: pair('chart.bar', 'bar_chart'),
   camera: pair('camera', 'photo_camera'),
   photo: pair('photo', 'image'),
+  scan: pair('qrcode.viewfinder', 'qr_code_scanner'),
+  clock: pair('clock', 'schedule'),
   check: pair('checkmark', 'check'),
   retry: pair('arrow.clockwise', 'refresh'),
   info: pair('info.circle', 'info'),
   up: pair('chevron.up', 'keyboard_arrow_up'),
   down: pair('chevron.down', 'keyboard_arrow_down'),
+  forward: pair('chevron.right', 'chevron_right'),
   // 下面八个对应八种隐患类别
   leak: pair('drop', 'water_drop'),
   guard: pair('shield', 'shield'),

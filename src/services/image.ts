@@ -7,6 +7,7 @@ const MAX_SIDE = 1280; // 压缩后长边的像素数
 export type Photo = {
   uri: string;
   base64: string;
+  savedName?: string; // 已经存进应用目录的才有，保存记录时不用再复制一份
 };
 
 // 压缩照片。手机原图常有好几 MB，直接上传又慢又容易超出接口限制
@@ -25,6 +26,12 @@ export function savePhoto(uri: string) {
   const name = `photo-${Date.now()}.jpg`;
   new File(uri).copySync(new File(Paths.document, name));
   return name;
+}
+
+// 读出一张已经存进应用目录的照片，用来继续分析
+export async function loadPhoto(name: string): Promise<Photo> {
+  const file = new File(Paths.document, name);
+  return { uri: file.uri, base64: await file.base64(), savedName: name };
 }
 
 // 删除记录时，把它的照片也删掉

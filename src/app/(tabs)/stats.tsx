@@ -2,16 +2,20 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Bar } from '@/components/Bar';
 import { LevelTag } from '@/components/LevelTag';
 import { StateView } from '@/components/StateView';
 import { LEVEL_COLORS } from '@/constants/hazards';
 import { cardStyle, Colors } from '@/constants/theme';
-import { getStats, useRecords } from '@/store/records';
-import { formatToday } from '@/utils/format-time';
+import { SITES } from '@/constants/wells';
+import { getStats, getWeek, useRecords } from '@/store/records';
+import { formatToday, formatWeekday } from '@/utils/format-time';
 
 export default function StatsScreen() {
   const insets = useSafeAreaInsets();
-  const stats = getStats(useRecords((state) => state.records));
+  const { records, checks } = useRecords();
+  const stats = getStats(records);
+  const week = getWeek(checks);
 
   // 横条的长度按同组里最多的那一项来算，最多的占满
   const maxLevel = Math.max(1, ...stats.byLevel.map((item) => item.count));
@@ -24,12 +28,30 @@ export default function StatsScreen() {
         <Text style={styles.title}>统计</Text>
       </View>
 
-      {stats.total === 0 ? (
+      {stats.total === 0 && checks.length === 0 && (
         <StateView
           title="还没有可以统计的数据"
-          message="保存第一条巡检记录后，这里会显示整改率，以及按风险等级和井号的分布。"
+          message="做完一次巡检，或者上报一条隐患之后，这里会显示近 7 天的巡检情况、整改率和隐患分布。"
         />
-      ) : (
+      )}
+
+      {checks.length > 0 && (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>近 7 天巡检（每天 {SITES.length} 处）</Text>
+          <View style={styles.week}>
+            {week.map(({ date, count }) => (
+              <Day
+                key={date.toDateString()}
+                label={formatWeekday(date)}
+                count={count}
+                ratio={count / SITES.length}
+              />
+            ))}
+          </View>
+        </View>
+      )}
+
+      {stats.total > 0 && (
         <>
           <View style={styles.numbers}>
             <NumberCard value={stats.total} label="隐患总数" />
@@ -45,7 +67,7 @@ export default function StatsScreen() {
                 ）
               </Text>
             </View>
-            <Bar ratio={stats.fixedRate / 100} color={Colors.text} />
+            <Bar ratio={stats.fixedRate / 100} />
           </View>
 
           <View style={styles.card}>
@@ -61,7 +83,7 @@ export default function StatsScreen() {
             <Text style={styles.cardTitle}>按井号和站点</Text>
             {stats.byWell.map(({ wellId, count }) => (
               <Row key={wellId} label={<Text style={styles.well}>{wellId}</Text>} count={count}>
-                <Bar ratio={count / maxWell} color={Colors.text} />
+                <Bar ratio={count / maxWell} />
               </Row>
             ))}
           </View>
@@ -92,11 +114,15 @@ function Row({ label, count, children }: { label: ReactNode; count: number; chil
   );
 }
 
-// 一根横条，ratio 是 0 到 1 之间的比例
-function Bar({ ratio, color }: { ratio: number; color: string }) {
+// 近 7 天里的一天：上面是巡检了几处，中间是竖条，下面是星期。ratio 为 1 表示全部巡检完
+function Day({ label, count, ratio }: { label: string; count: number; ratio: number }) {
   return (
-    <View style={styles.track}>
-      <View style={[styles.bar, { width: `${ratio * 100}%`, backgroundColor: color }]} />
+    <View style={styles.day}>
+      <Text style={styles.dayCount}>{count}</Text>
+      <View style={styles.dayTrack}>
+        <View style={[styles.dayBar, { height: `${ratio * 100}%` }]} />
+      </View>
+      <Text style={styles.dayLabel}>{label}</Text>
     </View>
   );
 }
@@ -189,14 +215,33 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: Colors.text,
   },
-  track: {
-    height: 12,
+  week: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  day: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 4,
+  },
+  dayCount: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: Colors.text,
+  },
+  dayTrack: {
+    width: 18,
+    height: 72,
+    justifyContent: 'flex-end', // 竖条从底部往上长
     borderRadius: 6,
     overflow: 'hidden',
     backgroundColor: Colors.page,
   },
-  bar: {
-    height: 12,
-    borderRadius: 6,
+  dayBar: {
+    backgroundColor: Colors.text,
+  },
+  dayLabel: {
+    fontSize: 12,
+    color: Colors.textSecondary,
   },
 });

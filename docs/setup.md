@@ -1,6 +1,6 @@
 # 运行和打包
 
-安装依赖、配置 API Key 和启动，见 [README 的快速开始](../README.md#快速开始)。这里是其余的步骤和常见问题。
+安装依赖、配置 API Key 和启动，见 [README 的快速开始](../README.md#快速开始)。这里是其余的步骤和常见问题。给课程交的源码包怎么打，见[提交和录视频](submission.md#打源码包)。
 
 ## 用手机打开
 
@@ -56,4 +56,22 @@ npx eas-cli@latest build --platform android --profile preview
 - **装不上**：先看手机是不是拦截了未知来源的应用，允许这一次。还不行，就卸载手机上旧的巡井拍再装：不同地方打的安装包签名不同，不能互相覆盖。卸载会删掉手机里的记录。
 - **打开就闪退**：手机打开“USB 调试”，用数据线连上电脑，运行 `adb logcat -d -b crash` 取报错原文。没有 `adb`，先运行 `brew install --cask android-platform-tools`。
 - **版本号**在 `app.json`：`version` 给人看；`android.versionCode` 是安卓判断新旧用的整数，每次发新安装包加 1。
-- **不要公开分发**：拿到安装包的人能从里面取出 Key。答辩结束后，到智谱后台删掉这个 Key。
+- **不要公开分发**：拿到安装包的人能从里面取出 Key。课程结束后，到智谱后台删掉这个 Key。
+
+## 加一个巡检点
+
+1. 在 `src/constants/wells.ts` 的 `SITES` 里加一行。`code` 是二维码的内容，也是页面地址，只用字母、数字和短横线；`name` 是显示的名称。不要用真实的井号。
+
+   ```ts
+   { code: 'B07-2', name: 'B07-2 井' },
+   ```
+
+2. 生成二维码，内容和 `code` 完全一样：
+
+   ```bash
+   npx qrcode -o docs/images/qr-B07-2.png -w 432 "B07-2"
+   ```
+
+3. 运行 `npx tsc --noEmit`，打开应用看今日巡检是不是多了一处，再扫一次新的二维码。
+
+今日巡检、手动选井号、统计都从这个列表里取，所以只改这一处。改完提交，写清楚改了什么、怎么验证的。

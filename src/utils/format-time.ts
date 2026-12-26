@@ -29,7 +29,7 @@ export function formatToday() {
   return `${today.getMonth() + 1} 月 ${today.getDate()} 日`;
 }
 
-// 周三
-export function formatWeekday() {
-  return `周${WEEKDAYS[new Date().getDay()]}`;
+// 周三。不传日期就是今天
+export function formatWeekday(date = new Date()) {
+  return `周${WEEKDAYS[date.getDay()]}`;
 }
