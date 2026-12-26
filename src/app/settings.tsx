@@ -15,6 +15,8 @@ export default function SettingsScreen() {
   const [input, setInput] = useState('');
 
   const newKey = input.trim(); // 复制时常常带上空格或换行
+  // Key 里只有英文字母、数字和符号。混进别的字，请求会发不出去，看起来却像断网，所以不让存
+  const isBroken = /[^\x21-\x7e]/.test(newKey);
 
   useEffect(() => {
     getApiKey().then((key) => setHasKey(key !== null));
@@ -44,7 +46,7 @@ export default function SettingsScreen() {
     <PageBody
       footer={
         <>
-          <AppButton title="保存" disabled={newKey === ''} onPress={save} />
+          <AppButton title="保存" disabled={newKey === '' || isBroken} onPress={save} />
           {hasKey && <AppButton title="清除已保存的 Key" outline onPress={clear} />}
           <Text style={styles.version}>巡井拍 {Constants.expoConfig?.version}</Text>
         </>
@@ -52,7 +54,7 @@ export default function SettingsScreen() {
       <View style={styles.card}>
         <Text style={styles.title}>照片和数据</Text>
         <Text style={styles.body}>
-          拍照上报时，照片会发给智谱的识图接口，由 AI 判断有没有隐患。井号、检查结果和隐患记录都不会发出去，只存在这台手机里，卸载应用就没有了。
+          拍照上报时，照片会发给智谱的识图接口，由 AI 判断有没有隐患。井号、检查结果和隐患记录都不会发出去，存在这台手机里，卸载应用就会一起删掉。
         </Text>
         <Text style={styles.body}>
           相机只用来扫码和拍照。从相册选择时，应用只拿到你选的那一张。
@@ -80,6 +82,9 @@ export default function SettingsScreen() {
           autoCorrect={false}
           style={styles.input}
         />
+        {isBroken && (
+          <Text style={styles.problem}>里面有空格、中文或看不见的字符，请重新复制一次。</Text>
+        )}
       </View>
     </PageBody>
   );
@@ -120,6 +125,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: Colors.text,
     backgroundColor: Colors.card,
+  },
+  problem: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: Colors.text,
   },
   version: {
     textAlign: 'center',
