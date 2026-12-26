@@ -42,9 +42,31 @@ node --env-file=.env.local tools/test-ai.mjs docs/images/old-pumpjack.jpg
 sips -s format jpeg -Z 1280 原图.HEIC --out 照片.jpg
 ```
 
-## 打安卓安装包
+## 安装安卓演示包
 
-现成的安装包（APK）在[发布页](https://github.com/theLucius7/xunjingpai/releases/tag/v1.2.0)，下载就能装。它由 Claude 编译，用的是调试签名，只适合课程演示。
+解压 1.2.0 的交付包，取出 `xunjingpai-1.2.0.apk`。它用调试签名，只供课程演示。源码 ZIP 里没有 APK。装好后无需 Expo Go 或电脑上的开发服务器。
+
+**在手机上安装**　把 APK 传到手机的“下载”目录。在文件管理里点开它，核对应用名“巡井拍”，按系统提示确认安装。
+
+**用 USB 安装**　电脑需要 Android SDK Platform-Tools。手机开启 USB 调试，连上数据线并解锁，在手机上确认这台电脑的调试请求。进入 APK 所在的目录，运行以下命令。
+
+```bash
+adb devices -l
+adb -d install ./xunjingpai-1.2.0.apk
+```
+
+- 设备状态应为 `device`。看到 `unauthorized` 时，先解锁并确认调试请求。`-d` 要求只连一台 USB 设备。
+- 安装时留意手机上的确认框。遇到 `INSTALL_FAILED_USER_RESTRICTED`，可把包复制到“下载”目录，再在手机上点开安装。
+
+  ```bash
+  adb -d push ./xunjingpai-1.2.0.apk /sdcard/Download/
+  ```
+
+**核对版本**　打开“巡井拍”，点首页右上角的齿轮进入设置，底部应显示“巡井拍 1.2.0”。要演示 AI 识图，先在手机上[填 API Key](#填-api-key)。不填也能巡检，分析失败后可点“手动填写”。
+
+交付包内 APK 的 SHA-256 为 `71c76ecf76b830656216df48cb09f41486f8ffccdd02d22755dc00774565a363`。在 Mac 上用 `shasum -a 256 xunjingpai-1.2.0.apk` 核对。自行编译的包不适用这个值。
+
+## 打安卓安装包
 
 改了代码想自己打一个，就在 Expo 的服务器上打，电脑上不用装 Android Studio。第一次打包前先做两步：
 
@@ -67,7 +89,7 @@ npx eas-cli@latest build --platform android --profile preview
 ```
 
 - **装好之后**：安装包里没有 Key，先在设置里[填一次](#填-api-key)。
-- **装不上**：先看手机是不是拦截了未知来源的应用，允许这一次。还不行，就卸载手机上旧的巡井拍再装：不同地方打的安装包签名不同，不能互相覆盖。卸载会删掉手机里的记录和 Key。
+- **装不上**　先看[安装安卓演示包](#安装安卓演示包)。如果报 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`，检查新旧包的签名，优先找原签名的包覆盖安装。卸载会删掉记录、照片和 Key。
 - **打开就闪退**：手机打开“USB 调试”，用数据线连上电脑，运行 `adb logcat -d -b crash` 取报错原文。没有 `adb`，先运行 `brew install --cask android-platform-tools`。
 - **版本号**在 `app.json`：`version` 给人看；`android.versionCode` 是安卓判断新旧用的整数，每次发新安装包加 1。
 
