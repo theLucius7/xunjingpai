@@ -17,6 +17,7 @@
 - 关键代码写中文注释，保证作者能逐行讲清。
 - 推送前运行 `npx tsc --noEmit` 和 `npx expo export --platform ios --platform android`，都要通过。
 - 不运行 `npm audit fix --force`，它会把 Expo 降到 SDK 52。
+- 带作者做真机验收时只测不改，规矩见[开始之前](docs/testing.md#开始之前)。
 - 提交作者写 theLucius7，写法见协作约定的 [Git 约定](CONTRIBUTING.md#git-约定)。
 
 以下是 Expo 模板自带的说明。
