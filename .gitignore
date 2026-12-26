@@ -43,6 +43,6 @@ yarn-error.*
 # 含密钥的环境变量文件，一律不提交
 .env
 
-# 安装包另外分发，不放进仓库
+# 安装包发在 GitHub 的 Releases 里，不放进仓库
 *.apk
 *.aab

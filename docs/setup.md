@@ -44,7 +44,9 @@ sips -s format jpeg -Z 1280 原图.HEIC --out 照片.jpg
 
 ## 打安卓安装包
 
-安装包（APK）在 Expo 的服务器上打，电脑上不用装 Android Studio。第一次打包前先做两步：
+现成的安装包（APK）在[发布页](https://github.com/theLucius7/xunjingpai/releases/tag/v1.2.0)，下载就能装。它由 Claude 编译，用的是调试签名，只适合课程演示。
+
+改了代码想自己打一个，就在 Expo 的服务器上打，电脑上不用装 Android Studio。第一次打包前先做两步：
 
 1. 登录 Expo 账号：
 
