@@ -62,6 +62,12 @@
         {
           "faceIDPermission": false
         }
+      ],
+      [
+        "expo-navigation-bar",
+        {
+          "style": "dark"
+        }
       ]
     ],
     "experiments": {
