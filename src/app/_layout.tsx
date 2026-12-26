@@ -22,7 +22,7 @@ async function loadRecords() {
   }
 }
 
-// 根布局：两个 Tab 是一个整体，新建和详情在它上面打开，所以这两页看不到底部 Tab
+// 根布局：三个 Tab 是一个整体，其余五页在它上面打开，所以在这五页看不到底部 Tab
 export default function RootLayout() {
   useEffect(() => {
     loadRecords();
@@ -40,9 +40,12 @@ export default function RootLayout() {
           headerBackButtonDisplayMode: 'minimal', // 返回键只显示箭头
           contentStyle: { backgroundColor: Colors.page },
         }}>
-        <Stack.Screen name="(tabs)" options={{ title: '巡检记录', headerShown: false }} />
-        <Stack.Screen name="new" options={{ title: '新建巡检' }} />
-        <Stack.Screen name="record/[id]" options={{ title: '记录详情' }} />
+        <Stack.Screen name="(tabs)" options={{ title: '巡井拍', headerShown: false }} />
+        <Stack.Screen name="scan" options={{ title: '扫码巡检' }} />
+        <Stack.Screen name="check/[code]" options={{ title: '逐项检查' }} />
+        <Stack.Screen name="new" options={{ title: '上报隐患' }} />
+        <Stack.Screen name="queue" options={{ title: '待分析' }} />
+        <Stack.Screen name="record/[id]" options={{ title: '隐患详情' }} />
       </Stack>
     </>
   );

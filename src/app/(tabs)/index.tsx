@@ -1,78 +1,64 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/AppButton';
-import { HazardCard } from '@/components/HazardCard';
-import { StateView } from '@/components/StateView';
+import { Bar } from '@/components/Bar';
+import { TaskCard } from '@/components/TaskCard';
 import { cardStyle, Colors } from '@/constants/theme';
-import { getStats, useRecords } from '@/store/records';
+import { getFollowUps, getTodayTasks, useRecords, type Check } from '@/store/records';
 import { formatToday, formatWeekday } from '@/utils/format-time';
+import { useToday } from '@/utils/use-today';
 
-const FILTERS = ['全部', '待整改', '已整改'] as const;
-
-type Filter = (typeof FILTERS)[number];
-
-export default function RecordsScreen() {
+// 今日巡检：每天每一处都要查一遍。扫现场的二维码进入检查，扫不了就从列表里点
+export default function TasksScreen() {
   const insets = useSafeAreaInsets(); // 顶部要让开状态栏和刘海
-  const records = useRecords((state) => state.records);
-  const [filter, setFilter] = useState<Filter>('全部');
+  const today = useToday();
+  const { checks, records, queue } = useRecords();
 
-  const stats = getStats(records);
-  const counts = { 全部: stats.total, 待整改: stats.pending, 已整改: stats.fixed };
-  const shown = filter === '全部' ? records : records.filter((record) => record.status === filter);
+  const tasks = getTodayTasks(checks, today);
+  const doneCount = tasks.filter((task) => task.done).length;
+  const left = tasks.length - doneCount;
 
-  // 用 navigate 而不是 push：连点两下时，push 会打开两页，navigate 只打开一页
-  function openNew() {
-    router.navigate('/new');
+  // 今天这次检查里，有几项异常既没有隐患记录，也不在待分析里
+  function countUnreported(check: Check) {
+    const followUps = getFollowUps(check, records, queue);
+    return followUps.filter(({ record, queued }) => !record && !queued).length;
   }
 
   return (
     <View style={[styles.page, { paddingTop: insets.top + 16 }]}>
       <Text style={styles.date}>
-        {formatToday()} {formatWeekday()} · 共 {stats.total} 条
+        {formatToday()} {formatWeekday()} · 要巡 {tasks.length} 处
       </Text>
-      <Text style={styles.title}>巡检记录</Text>
+      <Text style={styles.title}>今日巡检</Text>
 
-      <View style={styles.filters}>
-        {FILTERS.map((item) => {
-          const selected = item === filter;
-          return (
-            <Pressable
-              key={item}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              onPress={() => setFilter(item)}
-              style={[styles.filter, selected && styles.filterSelected]}>
-              <Text style={[styles.filterText, selected && styles.filterTextSelected]}>
-                {item} {counts[item]}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <ScrollView contentContainerStyle={styles.list}>
+        <View style={styles.progress}>
+          <View style={styles.progressRow}>
+            <Text style={styles.progressText}>
+              {left > 0 ? `还有 ${left} 处没有巡检` : '今天的巡检做完了'}
+            </Text>
+            <Text style={styles.progressText}>
+              {doneCount} / {tasks.length}
+            </Text>
+          </View>
+          <Bar ratio={doneCount / tasks.length} />
+        </View>
 
-      {stats.total === 0 ? (
-        <StateView
-          title="还没有巡检记录"
-          message="发现可疑情况就拍一张，AI 帮你判断隐患类别和风险等级。">
-          <AppButton title="拍第一张" icon="camera" onPress={openNew} />
-        </StateView>
-      ) : (
-        <>
-          <FlatList
-            data={shown}
-            keyExtractor={(record) => record.id}
-            renderItem={({ item }) => (
-              <HazardCard record={item} onPress={() => router.navigate(`/record/${item.id}`)} />
-            )}
-            contentContainerStyle={styles.list}
-            ListEmptyComponent={<Text style={styles.empty}>没有{filter}的记录</Text>}
+        {tasks.map(({ site, last, done }) => (
+          <TaskCard
+            key={site.code}
+            name={site.name}
+            last={last}
+            done={done}
+            unreported={last && done ? countUnreported(last) : 0}
+            onPress={() => router.navigate(`/check/${site.code}`)}
           />
-          <AppButton title="拍照巡检" icon="camera" onPress={openNew} />
-        </>
-      )}
+        ))}
+      </ScrollView>
+
+      <AppButton title="扫码巡检" icon="scan" onPress={() => router.navigate('/scan')} />
     </View>
   );
 }
@@ -93,37 +79,23 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.text,
   },
-  filters: {
-    ...cardStyle,
-    flexDirection: 'row',
-    marginTop: 14,
-    padding: 4,
-  },
-  filter: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 11,
-    borderRadius: 10,
-  },
-  filterSelected: {
-    backgroundColor: Colors.text,
-  },
-  filterText: {
-    fontSize: 15,
-    color: Colors.textSecondary,
-  },
-  filterTextSelected: {
-    fontWeight: '700',
-    color: Colors.card,
-  },
   list: {
     gap: 8,
-    paddingVertical: 12,
+    paddingVertical: 14,
   },
-  empty: {
-    marginTop: 80,
-    textAlign: 'center',
+  progress: {
+    ...cardStyle,
+    gap: 12,
+    padding: 14,
+  },
+  progressRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  progressText: {
     fontSize: 15,
-    color: Colors.textSecondary,
+    fontWeight: '700',
+    color: Colors.text,
   },
 });

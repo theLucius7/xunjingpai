@@ -19,7 +19,7 @@ type Props = {
   onSave: () => void;
 };
 
-// 新建巡检第三步：人工核对。AI 给的只是初稿，每一项都能改，点了“确认保存”才会存下来
+// 上报隐患第三步：人工核对。AI 给的只是初稿，每一项都能改，点了“确认保存”才会存下来
 export function ReviewStep(props: Props) {
   return (
     <PageBody

@@ -58,6 +58,7 @@ const styles = StyleSheet.create({
   },
   actions: {
     alignSelf: 'stretch', // 按钮撑满宽度
+    gap: 10,
     marginTop: 12,
   },
 });

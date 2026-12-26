@@ -12,7 +12,7 @@ type Props = {
   onCancel: () => void;
 };
 
-// 新建巡检第二步：等 AI 分析。灰色条先占住位置，让人知道结果会有哪几项
+// 上报隐患第二步：等 AI 分析。灰色条先占住位置，让人知道结果会有哪几项
 export function AnalyzingStep({ photoUri, wellId, onCancel }: Props) {
   return (
     <PageBody footer={<AppButton title="取消" outline onPress={onCancel} />}>

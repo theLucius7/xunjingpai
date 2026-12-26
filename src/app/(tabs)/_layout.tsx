@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppIcon } from '@/components/AppIcon';
 import { Colors } from '@/constants/theme';
 
-// 底部两个 Tab：记录、统计
+// 底部三个 Tab：任务、隐患、统计
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
 
@@ -26,7 +26,14 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: '记录',
+          title: '任务',
+          tabBarIcon: ({ color, size }) => <AppIcon name="task" color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="hazards"
+        options={{
+          title: '隐患',
           tabBarIcon: ({ color, size }) => <AppIcon name="list" color={color} size={size} />,
         }}
       />

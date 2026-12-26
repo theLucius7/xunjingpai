@@ -44,7 +44,7 @@ export default function RecordScreen() {
     setDeleted(true);
     deletePhoto(photoName);
     removeRecord(id);
-    router.dismissTo('/'); // 回到记录列表。用 back 的话，直接从链接打开这一页时会无处可退
+    router.dismissTo('/hazards'); // 回到隐患列表。用 back 的话，直接从链接打开这一页时会无处可退
   }
 
   return (
@@ -77,6 +77,7 @@ export default function RecordScreen() {
 
       <View style={[styles.card, styles.facts]}>
         <Fact label="井号" value={record.wellId} />
+        <Fact label="来源" value={record.from ? '逐项检查' : '随手拍'} />
         <Fact label="上报时间" value={formatDateTime(record.createdAt)} />
         {record.fixedAt !== null && (
           <Fact label="整改时间" value={formatDateTime(record.fixedAt)} />
