@@ -10,11 +10,11 @@ import { readFile, stat } from 'node:fs/promises';
 import { API_URL, BACKUP_MODEL, buildRequestBody, MAIN_MODEL } from '../src/services/request.mjs';
 
 // 1. 读取 API Key 和照片路径
-const apiKey = process.env.EXPO_PUBLIC_ZHIPU_API_KEY;
+const apiKey = process.env.ZHIPU_API_KEY;
 const imagePath = process.argv[2];
 
 if (!apiKey) {
-  console.error('没有读到 EXPO_PUBLIC_ZHIPU_API_KEY。请检查 .env.local，以及命令里有没有带 --env-file=.env.local');
+  console.error('没有读到 ZHIPU_API_KEY。请检查 .env.local，以及命令里有没有带 --env-file=.env.local');
   process.exit(1);
 }
 if (!imagePath) {

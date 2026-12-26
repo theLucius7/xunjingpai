@@ -53,6 +53,7 @@ export default function RootLayout() {
         <Stack.Screen name="new" options={{ title: '上报隐患' }} />
         <Stack.Screen name="queue" options={{ title: '待分析' }} />
         <Stack.Screen name="record/[id]" options={{ title: '隐患详情' }} />
+        <Stack.Screen name="settings" options={{ title: '设置' }} />
       </Stack>
     </>
   );

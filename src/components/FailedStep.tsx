@@ -11,6 +11,7 @@ type Props = {
   wellId: string;
   error: string; // 失败原因
   busy: boolean;
+  onOpenSettings?: () => void; // 是 API Key 的问题才传，传了就显示去设置的按钮
   onRetry: () => void;
   onSaveForLater: () => void;
   onFillByHand: () => void;
@@ -40,9 +41,14 @@ export function FailedStep(props: Props) {
         </View>
         <Text style={styles.title}>分析失败</Text>
         <Text style={styles.message}>
-          照片还在。没有网络就先存着，联网后到“待分析”里继续，也可以现在手动填写。
+          {props.onOpenSettings
+            ? '照片还在。填好 API Key 再回到这里点“重试”，也可以先存着，或者现在手动填写。'
+            : '照片还在。没有网络就先存着，联网后到“待分析”里继续，也可以现在手动填写。'}
         </Text>
         <Text style={styles.detail}>错误信息：{props.error}</Text>
+        {props.onOpenSettings && (
+          <AppButton title="去填写 API Key" icon="settings" outline onPress={props.onOpenSettings} />
+        )}
       </View>
     </PageBody>
   );

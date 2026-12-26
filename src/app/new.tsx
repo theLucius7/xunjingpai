@@ -11,7 +11,7 @@ import { ReviewStep } from '@/components/ReviewStep';
 import { CHECK_ITEMS } from '@/constants/check-items';
 import type { Category } from '@/constants/hazards';
 import { WELLS } from '@/constants/wells';
-import { analyzePhoto } from '@/services/ai';
+import { analyzePhoto, ApiKeyError } from '@/services/ai';
 import { compressPhoto, deletePhoto, loadPhoto, savePhoto, type Photo } from '@/services/image';
 import { useRecords, type CheckRef } from '@/store/records';
 
@@ -45,7 +45,7 @@ export default function NewScreen() {
   const [busy, setBusy] = useState(queued !== undefined);
   const [wellId, setWellId] = useState(params.wellId ?? queued?.wellId ?? WELLS[0]);
   const [photo, setPhoto] = useState<Photo | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<unknown>(null); // 分析失败的原因
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [aiAssisted, setAiAssisted] = useState(false);
   const [notice, setNotice] = useState('');
@@ -118,7 +118,7 @@ export default function NewScreen() {
       }
     } catch (e) {
       if (controller.signal.aborted) return; // 是用户自己取消的，不算失败
-      setError(e instanceof Error ? e.message : String(e));
+      setError(e);
       setStep('failed');
     }
   }
@@ -210,8 +210,11 @@ export default function NewScreen() {
         <FailedStep
           photoUri={photo.uri}
           wellId={wellId}
-          error={error}
+          error={error instanceof Error ? error.message : String(error)}
           busy={busy}
+          onOpenSettings={
+            error instanceof ApiKeyError ? () => router.navigate('/settings') : undefined
+          }
           onRetry={() => analyze(photo)}
           onSaveForLater={saveForLater}
           onFillByHand={() => fillByHand('AI 没有给出结果，请手动填写。')}
