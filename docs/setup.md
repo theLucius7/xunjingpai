@@ -4,6 +4,8 @@
 
 ## 用手机打开
 
+这一节讲怎么用 Expo Go 打开源码，没有在 iPhone 上测试过。安卓手机更省事的办法是[直接装安装包](#安装安卓演示包)。
+
 - **iPhone 要先登录**：在电脑上运行 `npx expo login`，并在 Expo Go 里登录同一个账号。
 - **关掉 Expo Go 的自动更新**：商店版计划在 2027 年 1 月初换成 SDK 59，换了就打不开本项目。
 - **手机连不上电脑**（例如校园网不允许设备互访）：改用 `npx expo start --tunnel`，同样需要先登录。
@@ -44,9 +46,9 @@ sips -s format jpeg -Z 1280 原图.HEIC --out 照片.jpg
 
 ## 安装安卓演示包
 
-解压 1.2.0 的交付包，取出 `xunjingpai-1.2.0.apk`。它用调试签名，只供课程演示。源码 ZIP 里没有 APK。装好后无需 Expo Go 或电脑上的开发服务器。
+安卓手机可以[直接下载 xunjingpai-1.2.0.apk](https://github.com/theLucius7/xunjingpai/releases/download/v1.2.0/xunjingpai-1.2.0.apk)，也可以在 [GitHub Releases](https://github.com/theLucius7/xunjingpai/releases/tag/v1.2.0) 的 Assets 中选择 APK。安装包使用调试签名，仅供课程演示。装好后无需 Expo Go 或电脑上的开发服务器。GitHub 自动生成的源码压缩包不含 APK。
 
-**在手机上安装**　把 APK 传到手机的“下载”目录。在文件管理里点开它，核对应用名“巡井拍”，按系统提示确认安装。
+**在手机上安装**　打开浏览器的下载记录或文件管理器的“下载”目录，点开 APK，核对应用名“巡井拍”，按系统提示确认安装。
 
 **用 USB 安装**　电脑需要 Android SDK Platform-Tools。手机开启 USB 调试，连上数据线并解锁，在手机上确认这台电脑的调试请求。进入 APK 所在的目录，运行以下命令。
 
@@ -64,7 +66,7 @@ adb -d install ./xunjingpai-1.2.0.apk
 
 **核对版本**　打开“巡井拍”，点首页右上角的齿轮进入设置，底部应显示“巡井拍 1.2.0”。要演示 AI 识图，先在手机上[填 API Key](#填-api-key)。不填也能巡检，分析失败后可点“手动填写”。
 
-交付包内 APK 的 SHA-256 为 `71c76ecf76b830656216df48cb09f41486f8ffccdd02d22755dc00774565a363`。在 Mac 上用 `shasum -a 256 xunjingpai-1.2.0.apk` 核对。自行编译的包不适用这个值。
+发布页提供 [SHA-256 校验文件](https://github.com/theLucius7/xunjingpai/releases/download/v1.2.0/xunjingpai-1.2.0.apk.sha256)，和 APK 放在同一目录后，可运行 `shasum -a 256 -c xunjingpai-1.2.0.apk.sha256`。发布包与原交付包的 APK 一致，SHA-256 为 `71c76ecf76b830656216df48cb09f41486f8ffccdd02d22755dc00774565a363`。在 Mac 上用 `shasum -a 256 xunjingpai-1.2.0.apk` 核对。自行编译的包不适用这个值。
 
 ## 打安卓安装包
 

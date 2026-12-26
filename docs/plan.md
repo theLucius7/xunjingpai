@@ -41,28 +41,26 @@
 | 7 结课 | 今日巡检、扫码、逐项检查、待分析四页；项目文档；视频分镜 |
 | 8 定稿 | API Key 改为在设置页填写；重新检查时，还没整改的不用重报；本地记录损坏时先备份；Tab 上显示待分析的张数；加第五处巡检点；修好大字号和导航键的显示 |
 
-代码都已写完。[安卓真机记录](testing.md#安卓真机记录)列出了 1.2.0 已验证的页面。完整流程和 iPhone 仍需按[真机验收步骤](testing.md#真机验收步骤)检查。
+[1.2.0 安卓安装包](https://github.com/theLucius7/xunjingpai/releases/tag/v1.2.0)已发布。项目作者确认本版的安卓功能验收和设备对比均通过，详见[安卓真机记录](testing.md#安卓真机记录)。没有在 iPhone 上测试。
 
 ## 时间安排
 
 | 时间 | 做什么 |
 |---|---|
-| 1.2.0 合并之后 | [真机验收](testing.md#真机验收步骤)，发现问题就修 |
-| 录视频之前 | 冻结：不改功能、不升级依赖、不更新 Expo Go。视频里演示的和提交的代码必须一致 |
+| 2026 年 12 月 26 日 | 1.2.0 定稿并发布，作者在安卓手机上验收。决定不在 iPhone 上测试 |
+| 从定稿到交作业 | 冻结：不改功能、不升级依赖。视频里演示的和提交的代码必须一致 |
 | 2026 年 12 月 29 日（周二） | 第 12 次课“项目答辩与发布部署”。结课方案没有写现场答辩，以老师通知为准 |
 | 2027 年 1 月 5 日 23:55 | 超星提交截止，逾期视为旷考。要交什么见[提交和录视频](submission.md) |
 
 | 用途 | 设备 | 说明 |
 |---|---|---|
-| 日常开发 | iPhone + Expo Go | 改完代码马上能看到效果 |
+| 日常开发 | Expo Go | 预览界面变化 |
 | 录视频和答辩 | 安卓手机 + 安装包 | 不依赖电脑、Wi-Fi 和 Expo Go 的版本，断网也能打开 |
-| 备用 | iPhone + Expo Go | 安卓机出问题时使用 |
 
 ## 参考资料
 
 - [Expo SDK 58 发布说明](https://expo.dev/changelog/sdk-58)
 - [Expo SDK 59 beta 发布说明（Expo Go 的升级时间）](https://expo.dev/changelog/sdk-59-beta)
-- [Expo Go 在 iPhone 真机上需要登录](https://docs.expo.dev/troubleshooting/expo-go-sign-in-required/)
 - [Expo Go 连不上开发服务器的排查](https://docs.expo.dev/troubleshooting/development-server-connection/)
 - [expo-camera 文档（扫码）](https://docs.expo.dev/versions/v58.0.0/sdk/camera/)
 - [用 EAS Build 打安卓安装包](https://docs.expo.dev/build-reference/apk/)
